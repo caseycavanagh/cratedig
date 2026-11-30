@@ -155,6 +155,19 @@ h1{font-size:var(--fs-6);font-weight:500;letter-spacing:-.02em;line-height:1.1;t
 .hit[aria-disabled=true] .add{color:var(--fg)}
 .hit[aria-disabled=true] .tx{opacity:.5}
 .hit[aria-busy=true] .add{opacity:.5}
+/* while a search is out: rows shaped like results, light passing over them (only when nothing typed so far still matches) */
+.sk{display:flex;align-items:center;gap:12px;padding:6px}
+.sk i{display:block;position:relative;overflow:hidden;background:color-mix(in srgb,var(--fg) 7%,transparent);border-radius:4px}
+.sk .c{flex:none;width:44px;height:44px;border-radius:var(--r-cover)}
+.sk .l{flex:1;display:grid;gap:7px}
+.sk .a{height:11px;width:var(--w)}.sk .b{height:9px;width:calc(var(--w) * .6)}
+.sk i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--fg) 8%,transparent) 50%,transparent);translate:-100% 0;animation:sweep 1.3s var(--ease) infinite;animation-delay:var(--d)}
+@keyframes sweep{to{translate:100% 0}}
+/* and the search mark in the cover spot turns into a ring that spins */
+.cv.qi .spin{display:none;width:20px;height:20px;animation:turn .8s linear infinite}
+.cv.qi .spin circle{stroke:color-mix(in srgb,var(--fg) 20%,transparent)}.cv.qi .spin path{stroke:var(--fg)}
+.row.q.loading .cv.qi .mag{display:none}.row.q.loading .cv.qi .spin{display:block}
+@keyframes turn{to{rotate:360deg}}
 
 .btn{all:unset;box-sizing:border-box;cursor:pointer;height:44px;padding:0 22px;border-radius:var(--r-pill);background:var(--fg);color:var(--on-fg);display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:var(--fs-3);font-weight:500;white-space:nowrap;transition:transform .5s var(--ease),opacity .2s}
 .btn:active{transform:scale(.97);transition-duration:.08s}
@@ -311,7 +324,7 @@ body.colors .note{opacity:0;visibility:hidden;transition:opacity .12s,visibility
 }
 @media(max-width:369px){.lw{--nw:26px;--gap:8px;--pl:10px;--cv:42px}.n{font-size:20px}.cols .sc,.dots{gap:6px}.dot{width:26px;height:26px}}
 /* reduced motion: things fade, nothing moves */
-@media(prefers-reduced-motion:reduce){.btn,.btn:active,.pl:active{transform:none}.row.w .cv{animation:none}.ls.dragging .row:not(.drag){transition:none}.row.drag{scale:none}.note,.note.on{translate:-50% 0;transition:opacity .2s}.one{transition:none}}
+@media(prefers-reduced-motion:reduce){.sk i::after{animation:none;opacity:0}.cv.qi .spin{animation-duration:2.4s}.btn,.btn:active,.pl:active{transform:none}.row.w .cv{animation:none}.ls.dragging .row:not(.drag){transition:none}.row.drag{scale:none}.note,.note.on{translate:-50% 0;transition:opacity .2s}.one{transition:none}}
 </style>
 </head>
 <body class="none">
@@ -403,7 +416,7 @@ function draw(focus){
   if(at>=0&&slots[at])at=-1;
   ls.innerHTML=slots.map((r,i)=>{
     if(r)return `<li class="row f${r.src==='w'?' w':''}" data-i="${i}" tabindex="0" aria-label="${i+1}. ${esc(r.title)} by ${esc(r.artist)}. Up and down arrows move it"><span class="n" aria-hidden="true">${i+1}</span>${cover(r)}<span class="tx" aria-hidden="true"><b>${esc(r.title)}</b><span>${esc(r.artist)}</span></span><button class="ib x" type="button" data-x aria-label="Take out ${esc(r.title)}">${IC.x}</button></li>`;
-    if(i===at)return `<li class="row q" data-e="${i}"><span class="n">${i+1}</span><span class="cv qi" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l4.5 4.5"/></svg></span><div class="fld"><label class="sr" for="q">Find a record for number ${i+1}</label><input id="q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="Artist or album"></div></li>`;
+    if(i===at)return `<li class="row q" data-e="${i}"><span class="n">${i+1}</span><span class="cv qi" aria-hidden="true"><svg class="mag" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l4.5 4.5"/></svg><svg class="spin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke-width="2"/><path d="M12 4a8 8 0 0 1 8 8" fill="none" stroke-width="2" stroke-linecap="round"/></svg></span><div class="fld"><label class="sr" for="q">Find a record for number ${i+1}</label><input id="q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="Artist or album"></div></li>`;
     return `<li class="row e" data-e="${i}"><span class="n" aria-hidden="true">${i+1}</span><button type="button" class="pick" aria-label="Add number ${i+1}"></button></li>`;
   }).join('');
   const nq=$('#q');if(nq){nq.value=had;if(focus||was)nq.focus({preventScroll:!focus})}
@@ -415,19 +428,21 @@ function draw(focus){
 document.addEventListener('error',e=>{const i=e.target;if(i.dataset?.fallback){i.src=i.dataset.fallback;delete i.dataset.fallback}else if(i.tagName==='IMG')i.style.visibility='hidden'},true);
 
 // ---- search: only albums out this year, the artist's own first ----
-let timer=0,seq=0,status='',shown=[],suggestions=[];const cache={};
+let timer=0,seq=0,used=0,wait=false,status='',shown=[],suggestions=[];const cache={};
 // suggestions: the critics' list for the year (AOTY) in its order, then Spotify's own albums out this year; asked for once
 fetch(`/api/spotify?new=1&year=${YEAR}`).then(r=>r.ok?r.json():null).then(d=>{suggestions=(d?.results||[]).map(r=>({...r,src:'s'}));showFound()}).catch(()=>{});
 const fold=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 function showFound(){
   const q=$('#q'),row=q?.closest('.row');
   if(!row){fd.innerHTML='';return}
+  row.classList.toggle('loading',wait);
   const typed=q.value.trim().length>=3;
   // before you type: this year's new albums, the ones not in your list yet
   shown=typed?found:suggestions.filter(r=>!slots.some(x=>x&&key(x)===key(r)));
   if(!typed&&q.value.trim()){fd.innerHTML='';return}
   fd.style.top=(row.offsetTop+row.offsetHeight+6)+'px';
   if(typed&&status){fd.innerHTML=`<li class="st">${esc(status)}</li>`;return}
+  if(typed&&wait&&!found.length){fd.innerHTML=[62,48,70].map((w,i)=>`<li class="sk" aria-hidden="true" style="--w:${w}%;--d:${i*.12}s"><i class="c"></i><span class="l"><i class="a"></i><i class="b"></i></span></li>`).join('');return}
   fd.innerHTML=shown.slice(0,typed?8:25).map((r,i)=>{const k=key(r),on=slots.some(x=>x&&key(x)===k);
     return `<li><button class="hit" type="button" data-f="${i}"${on?' aria-disabled="true"':''}${busy.has(k)?' aria-busy="true"':''}>${cover(r)}<span class="tx"><b>${esc(r.title)}</b><span>${esc(r.artist)}${r.year?' · '+esc(r.year):''}</span></span>${on?`<span class="add">${IC.check}</span>`:''}</button></li>`}).join('');
   fitFound();
@@ -441,33 +456,41 @@ function rank(res,term){
   const want=fold(term),own=r=>{const a=fold(r.artist);return a&&(want===a||want.startsWith(a+' '))?0:1},yr=r=>+String(r.year||'').slice(0,4)||0;
   return res.map((r,i)=>({r,i,o:own(r),y:yr(r)})).sort((a,b)=>a.o-b.o||(a.o?(b.y===+YEAR)-(a.y===+YEAR):b.y-a.y)||a.i-b.i).map(x=>x.r);
 }
+// a result still fits what's typed when every word typed starts a word of its title or artist
+const fits=(r,v)=>{const w=fold(r.title+' '+r.artist).split(' ');return fold(v).split(' ').every(t=>w.some(x=>x.startsWith(t)))};
+const now=()=>($('#q')?.value||'').trim();
 async function find(term){
   const id=++seq;
-  if(term.length<3){status='';found=[];showFound();return}
-  if(cache[term]){status='';found=cache[term];showFound();return}
   try{
-    const res=await V.search(term,{albums:true,year:YEAR});if(id!==seq)return;
-    found=cache[term]=rank(res,term);
-    status=found.length?'':'Nothing from 2026 by that name. Try the artist or the album.';showFound();
-  }catch{if(id===seq){status='Search isn’t answering. Try again in a minute.';showFound()}}
+    const res=cache[term]=rank(await V.search(term,{albums:true,year:YEAR}),term);
+    // an answer older than one already shown is no use
+    if(id<used)return;
+    const v=now();
+    if(v===term){used=id;wait=false;found=res;status=found.length?'':'Nothing from 2026 by that name. Try the artist or the album.';showFound();return}
+    // an answer for what was typed a moment ago still counts, narrowed to what's typed now, while the exact one is on its way
+    if(wait&&fold(v).startsWith(fold(term))){used=id;found=res.filter(r=>fits(r,v));showFound()}
+  }catch{if(now()===term&&id>=used){wait=false;found=[];status='Search isn’t answering. Try again in a minute.';showFound()}}
 }
-// the last search's results go as soon as you type, so a quick tap can't add the wrong record
-ls.addEventListener('input',e=>{if(e.target.id!=='q')return;clearTimeout(timer);seq++;const v=e.target.value.trim();
-  found=[];status=v.length>=3&&!cache[v]?'Searching…':'';showFound();timer=setTimeout(()=>find(v),250)});
+// as you type, the results narrow to what still fits (so a quick tap can't add a record that doesn't match), the search mark spins,
+// and if nothing fits yet, rows to come hold the place
+ls.addEventListener('input',e=>{if(e.target.id!=='q')return;clearTimeout(timer);const v=e.target.value.trim();status='';
+  if(v.length<3){wait=false;found=[];showFound();return}
+  if(cache[v]){wait=false;found=cache[v];status=found.length?'':'Nothing from 2026 by that name. Try the artist or the album.';showFound();return}
+  wait=true;found=found.filter(r=>fits(r,v));showFound();timer=setTimeout(()=>find(v),180)});
 ls.addEventListener('keydown',e=>{
-  if(e.target.id==='q'){if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();step(e.key==='ArrowDown'?1:-1)}else if(e.key==='Enter'){e.preventDefault();($('#found .hit.hi')||$('#found .hit:not([aria-disabled])'))?.click()}else if(e.key==='Escape'){if(e.target.value){e.target.value='';found=[];status='';showFound()}else{const i=at;closeSearch();ls.querySelector(`[data-e="${i}"] .pick`)?.focus()}}return}
+  if(e.target.id==='q'){if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();step(e.key==='ArrowDown'?1:-1)}else if(e.key==='Enter'){e.preventDefault();($('#found .hit.hi')||$('#found .hit:not([aria-disabled])'))?.click()}else if(e.key==='Escape'){if(e.target.value){e.target.value='';wait=false;found=[];status='';showFound()}else{const i=at;closeSearch();ls.querySelector(`[data-e="${i}"] .pick`)?.focus()}}return}
   // an empty place: Enter or space opens the search there
   // a filled place: up and down move it, one place at a time (into a gap, or trading with the record there)
   const f=e.target.closest('.row.f');if(!f||!['ArrowUp','ArrowDown'].includes(e.key))return;e.preventDefault();
   const i=+f.dataset.i,j=i+(e.key==='ArrowUp'?-1:1);if(j<0||j>=TEN)return;[slots[i],slots[j]]=[slots[j],slots[i]];if(at===j)at=i;draw();ls.querySelector(`[data-i="${j}"]`).focus()});
 // the search closes on Esc or a press anywhere else
-function closeSearch(){if(at<0)return;at=-1;found=[];status='';const q=$('#q');if(q)q.value='';draw()}
+function closeSearch(){if(at<0)return;at=-1;wait=false;found=[];status='';const q=$('#q');if(q)q.value='';draw()}
 function unroom(){if(!document.body.classList.contains('room'))return;clearTimeout(roomT);
   const max=pg.scrollHeight-parseFloat(getComputedStyle($('#mk')).marginBottom)-pg.clientHeight,y=pg.scrollTop-Math.max(0,max);
   if(y>4)pg.scrollBy({top:-y,behavior:reduce?'auto':'smooth'});
   roomT=setTimeout(()=>document.body.classList.remove('room'),y>4&&!reduce?450:0)}
 document.addEventListener('pointerdown',e=>{if(at>=0&&!e.target.closest('.row.q,#found,.row.e'))closeSearch()});
-function openAt(i){if(slots[i])return;at=i;found=[];status='';const q=$('#q');if(q)q.value='';draw(true);lift()}
+function openAt(i){if(slots[i])return;at=i;wait=false;found=[];status='';const q=$('#q');if(q)q.value='';draw(true);lift()}
 // on a phone the keyboard takes half the screen: the open place goes to the top, and its results fill what's left above the keyboard
 const phone=matchMedia('(max-width:700px)');
 // (a frame later, so the browser's own scroll to the focused field has had its turn and doesn't cancel this one)
@@ -495,7 +518,7 @@ fd.addEventListener('click',async e=>{
   let r=shown[+h.dataset.f];const k=key(r),i=at;if(busy.has(k)||i<0||slots[i])return;
   if(r.group){busy.add(k);showFound();try{r=await V.pick(r)}catch{busy.delete(k);status='';showFound();return}busy.delete(k)}
   if(slots.some(x=>x&&key(x)===k)||slots[i])return;
-  slots[i]=r;found=[];status='';const q=$('#q');if(q)q.value='';hush();
+  slots[i]=r;wait=false;found=[];status='';const q=$('#q');if(q)q.value='';hush();
   // the search moves on to the next empty place (after this one, then from the top); with all ten in, it closes
   const n=firstGap(i+1);at=n;draw(n>=0);if(n>=0)lift();
   const li=ls.querySelector(`[data-i="${i}"]`);if(li)li.animate(reduce?[{opacity:0},{opacity:1}]:[{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:200,easing:EASE});
