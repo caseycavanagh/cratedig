@@ -88,7 +88,7 @@ h1{font-size:var(--fs-6);font-weight:500;letter-spacing:-.02em;line-height:1.1;t
 .row>.cv{margin-left:var(--pl);margin-right:calc(var(--pl) - var(--gap))} /* the same room on every side of the cover, the words included */
 .ls{position:relative;z-index:0}
 .row.e{--rb:var(--bar-e);cursor:pointer}
-.row.e .n{color:var(--m);font-weight:400} /* large text at 3:1 or more on every color but Tomato */
+.row.e .n{color:var(--m);font-weight:400} /* 4.5:1 or more on every color: --m rises until it reads (legible() in the script) */
 @media(hover:hover){.row.e:hover{--rb:var(--bar)}}
 .row.e:active{--rb:var(--bar)}
 .row.e:has(.pick:focus-visible){outline:1px solid var(--ring);outline-offset:-1px}
@@ -203,7 +203,7 @@ h1{overflow-wrap:anywhere}
 /* what you see is the copy, plain text on the title's own baseline, so the name and its ’s read as one word in every browser.
    The input sits over it, its own letters clear, showing only its caret (iOS sets an input's text a little higher than the line's) */
 .nmw .mir{white-space:pre;overflow:clip;pointer-events:none}
-.nmw .mir.ph{color:var(--t2)} /* 4.5:1 or more on every color but Tomato */
+.nmw .mir.ph{color:var(--t2)} /* 4.5:1 or more on every color (legible() in the script) */
 .nmw::after{content:'';position:absolute;left:0;right:0;top:calc(var(--bl,1em) + .3em);height:2px;pointer-events:none;background:repeating-linear-gradient(90deg,var(--dash) 0 6px,transparent 6px 10px)}
 .bl{display:inline-block;width:0;height:0;vertical-align:baseline}
 .nmw input{all:unset;grid-area:1/1;align-self:start;width:0;min-width:100%;color:transparent;caret-color:var(--fg)}
@@ -356,19 +356,25 @@ const filled=()=>slots.filter(Boolean);
 const firstGap=(from=0)=>{for(let k=0;k<TEN;k++){const i=(from+k)%TEN;if(!slots[i])return i}return -1};
 // the presets: [name, background, text, numbers]. a is the crate's own colors. Keep in step with PRESETS in src/lib/top10.ts
 const SC={a:['Night','#121212','#ffffff','#ffffff'],b:['Paper','#f2ede2','#1f1b16','#1f1b16'],c:['Cobalt','#1f33c7','#ffffff','#ffffff'],d:['Tomato','#e2462c','#fff6ea','#fff6ea'],
-  e:['Forest','#16382a','#f1e9d2','#d8b968'],f:['Bubblegum','#ffd3e3','#3a0d28','#c2185b'],g:['Mustard','#f1c232','#1c1708','#1c1708']};
+  e:['Forest','#16382a','#f1e9d2','#d8b968'],f:['Bubblegum','#ffc2d9','#3a0a24','#3a0a24'],g:['Mustard','#f1c232','#1c1708','#1c1708'],
+  i:['Lemon','#f4d23c','#1a1606','#1a1606'],j:['Mint','#9fe3c4','#0b2a1c','#0b2a1c'],k:['Cloud','#9cd0ff','#0a1d33','#0a1d33']};
 const HEX=/^[0-9a-f]{6}$/i;
-// the bar offers black and three colors; the others still open from links made before
-const SHOW=['a','c','d','e'];
+// the bar offers Night and four pastels (Casey's pick, 2026-11-30: pale colors stand out in dark feeds, Night first); the others still open from links made before
+const SHOW=['a','i','f','j','k'];
 const colors=()=>SC[look.t]?{bg:SC[look.t][1],fg:SC[look.t][2],n:SC[look.t][3]}:{bg:look.bg,fg:look.fg,n:look.n||look.fg};
 // every other token comes from the two colors, mixed; Night keeps tokens.css as it is. A light page gets softer shadows
 const TOK=['--glass','--bg','--fg','--on-fg','--t1','--t2','--m','--t3','--t4','--line','--line2','--soft','--sheet','--hov','--prs','--sel','--ring','--rank-n','--lift','--float'];
 const light=h=>{h=h.slice(1);return(.2126*parseInt(h.slice(0,2),16)+.7152*parseInt(h.slice(2,4),16)+.0722*parseInt(h.slice(4,6),16))/255>.6};
+// the second and muted text are mixed from the text color, starting at 68% and 60%, and rise until they read at 4.5:1 on the page
+// (on a pale or bright page those mixes alone fall short). Mirrored in index.html's /2026 colors
+const lum=h=>{const c=[1,3,5].map(i=>{const v=parseInt(h.slice(i,i+2),16)/255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4});return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+const legible=(fg,bg,p)=>{const B=lum(bg),cr=x=>{const L=lum(x);return(Math.max(L,B)+.05)/(Math.min(L,B)+.05)},mx=q=>'#'+[1,3,5].map(i=>Math.round(parseInt(fg.slice(i,i+2),16)*q/100+parseInt(bg.slice(i,i+2),16)*(1-q/100)).toString(16).padStart(2,'0')).join('');
+  while(p<100&&cr(mx(p))<4.5)p+=2;return Math.min(p,100)};
 function paint(){
   const st=document.documentElement.style,c=colors();
   if(look.t==='a'){TOK.forEach(k=>st.removeProperty(k))}
   else{const mix=p=>`color-mix(in srgb,${c.fg} ${p}%,${c.bg})`,a=p=>`color-mix(in srgb,${c.fg} ${p}%,transparent)`;
-    Object.entries({'--bg':c.bg,'--fg':c.fg,'--on-fg':c.bg,'--t1':mix(85),'--t2':mix(68),'--m':mix(60),'--t3':mix(46),'--t4':mix(38),'--line':a(14),'--line2':a(22),'--soft':mix(9),'--sheet':mix(7),'--hov':a(6),'--prs':a(8),'--sel':a(12),'--ring':a(26),'--rank-n':c.n,'--glass':`color-mix(in srgb,${mix(9)} 72%,transparent)`}).forEach(([k,v])=>st.setProperty(k,v));
+    Object.entries({'--bg':c.bg,'--fg':c.fg,'--on-fg':c.bg,'--t1':mix(85),'--t2':mix(legible(c.fg,c.bg,68)),'--m':mix(legible(c.fg,c.bg,60)),'--t3':mix(46),'--t4':mix(38),'--line':a(14),'--line2':a(22),'--soft':mix(9),'--sheet':mix(7),'--hov':a(6),'--prs':a(8),'--sel':a(12),'--ring':a(26),'--rank-n':c.n,'--glass':`color-mix(in srgb,${mix(9)} 72%,transparent)`}).forEach(([k,v])=>st.setProperty(k,v));
     if(light(c.bg)){st.setProperty('--lift','0 12px 24px -12px #0003,0 2px 6px -2px #0002');st.setProperty('--float','0 12px 32px #0002')}else{st.removeProperty('--lift');st.removeProperty('--float')}}
   document.querySelector('meta[name=theme-color]').content=c.bg;
 }
