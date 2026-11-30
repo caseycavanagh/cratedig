@@ -1,8 +1,11 @@
 import type { Run } from "@/lib/crate";
+import { locked, seal } from "@/lib/lock";
+import { countKey, listKey, readMine, sealMine } from "@/lib/short";
 
 // Casey's private numbers (/stats, Casey 2026-11-30): how many 2026 lists have been made, and nothing about who made them or what's on them.
 // Every number is a count; no name, link or album leaves Upstash. Read from what's already kept:
-//   list26:b:<by>     one per browser that started a list (src/app/api/share); "shared" once it was copied or shared, "base" empty when it has no name
+//   list26:b:<by>     one per browser that started a list (src/app/api/share); "shared" once it was copied or shared, "base" empty when it has no name.
+//                     Encrypted when LIST_SECRET is set: read here on the server and only counted
 //   list26:days       hash, day (New York time) → lists shared for the first time that day. Counted since 2026-11-30, so earlier ones show as "Earlier"
 //   chart:2026:by     one per browser counted toward the chart (src/app/api/picks)
 //   chart:2026:lists  albums on at least one list
@@ -10,24 +13,43 @@ import type { Run } from "@/lib/crate";
 export const DAYS = "list26:days";
 export const today = () => new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" }); // YYYY-MM-DD
 
-export async function numbers(run: Run) {
-  let cursor = "0", started = 0, shared = 0, named = 0;
-  // SCAN in pages of 1000; a few thousand lists is a handful of round trips. Stops at 50 pages so the page can't hang.
+// every key matching `match`, in pages of 1000, with its value; stops at 50 pages so the page can't hang
+async function each(run: Run, match: string, fn: (keys: string[], vals: (string | null)[]) => Promise<void> | void) {
+  let cursor = "0";
   for (let page = 0; page < 50; page++) {
-    const [[next, keys]] = (await run([["SCAN", cursor, "MATCH", "list26:b:*", "COUNT", 1000]])) as [[string, string[]]];
-    if (keys.length) {
-      const [vals] = (await run([["MGET", ...keys]])) as [(string | null)[]];
-      for (const v of vals) {
-        if (!v) continue;
-        let b: { base?: string; shared?: boolean } = {};
-        try { b = JSON.parse(v); } catch { continue; }
-        started++;
-        if (b.shared) { shared++; if (b.base) named++; }
-      }
-    }
+    const [[next, keys]] = (await run([["SCAN", cursor, "MATCH", match, "COUNT", 1000]])) as [[string, string[]]];
+    if (keys.length) await fn(keys, ((await run([["MGET", ...keys]])) as [(string | null)[]])[0]);
     cursor = String(next); // Upstash sends it as a string
     if (cursor === "0") break;
   }
+}
+
+// Once LIST_SECRET is set, opening /stats locks whatever is still in plain text from before (src/lib/lock.ts):
+// lists move to their hashed keys, browsers' records are encrypted, name counts move to hashed keys. Afterwards there's nothing left to move.
+async function lockAll(run: Run) {
+  if (!locked()) return;
+  await each(run, "list26:s:*", (keys, vals) =>
+    run(keys.flatMap((k, i) => (vals[i] ? [["SET", listKey(k.slice(9)), seal(vals[i]!), "NX"], ["DEL", k]] : []))).then(() => {}));
+  await each(run, "list26:b:*", (keys, vals) => {
+    const plain = keys.map((k, i) => [k, vals[i]] as const).filter(([, v]) => v && !v.startsWith("v1."));
+    if (plain.length) return run(plain.map(([k, v]) => ["SET", k, sealMine(readMine(v))])).then(() => {});
+  });
+  await each(run, "list26:n:*", (keys, vals) =>
+    run(keys.flatMap((k, i) => [["INCRBY", countKey(k.slice(9)), Number(vals[i]) || 0], ["DEL", k]])).then(() => {}));
+}
+
+export async function numbers(run: Run) {
+  await lockAll(run);
+  let started = 0, shared = 0, named = 0;
+  await each(run, "list26:b:*", (_, vals) => {
+    for (const v of vals) {
+      if (!v) continue;
+      const b = readMine(v);
+      if (!b.slug) continue;
+      started++;
+      if (b.shared) { shared++; if (b.base) named++; }
+    }
+  });
   const [days, counted, albums, emails] = (await run([["HGETALL", DAYS], ["HLEN", "chart:2026:by"], ["ZCOUNT", "chart:2026:lists", 1, "+inf"], ["ZCARD", "notify:emails"]])) as [string[], number, number, number];
   const byDay: [string, number][] = [];
   for (let i = 0; i < (days?.length ?? 0); i += 2) byDay.push([days[i], Number(days[i + 1]) || 0]); // Upstash sends a hash as [field, value, …]

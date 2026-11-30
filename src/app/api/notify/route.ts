@@ -1,4 +1,5 @@
 import { kv } from "@/lib/kv";
+import { ipKey } from "@/lib/lock";
 
 // POST /api/notify { email } → 204: the coming soon page's signup (public/soon.html). Each address is kept once, in the sorted set
 // "notify:emails" scored by when it first came in (ZADD NX). Read them with ZRANGE notify:emails 0 -1 WITHSCORES in Upstash.
@@ -12,7 +13,7 @@ export async function POST(req: Request) {
   const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
   if (email.length > 254 || !LOOKS.test(email)) return new Response("that doesn't look like an email", { status: 400 });
   const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "unknown";
-  const key = `notify:ip:${ip}`;
+  const key = ipKey("notify:ip", ip);
   try {
     const [n] = (await run([["INCR", key], ["EXPIRE", key, 3600, "NX"]])) as [number];
     if (n > 20) return new Response("too many", { status: 429 });

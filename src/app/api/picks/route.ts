@@ -1,4 +1,5 @@
 import { kv } from "@/lib/kv";
+import { ipKey } from "@/lib/lock";
 
 // POST /api/picks { by, picks: [{ artist, title }] } → 204: counts a 2026 list toward the Crate Dig chart of 2026 (revealed Jan 2).
 // The 2026 maker (public/top10.html) sends it each time someone copies or shares their list. Nothing about the person is kept:
@@ -30,7 +31,7 @@ export async function POST(req: Request) {
     albums.push({ k, show: `${artist.trim()} — ${title.trim()}` });
   }
   const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "unknown";
-  const limit = `chart:ip:${ip}`;
+  const limit = ipKey("chart:ip", ip);
   try {
     const [n, before] = (await run([["INCR", limit], ["EXPIRE", limit, 3600, "NX"], ["HGET", "chart:2026:by", by]]).then((r) => [r[0], r[2]])) as [number, string | null];
     if (n > 60) return new Response("too many", { status: 429 });
