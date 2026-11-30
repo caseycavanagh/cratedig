@@ -1,5 +1,6 @@
 import { kv } from "@/lib/kv";
 import { cleanQuery, code, slugOf } from "@/lib/short";
+import { DAYS, today } from "@/lib/stats";
 
 // POST /api/share { by, q, shared? } → { slug }: a short link for a 2026 list (src/lib/short.ts). The maker (public/top10.html) asks a moment
 // after the list changes (so its address bar can show the link) and again when Copy link or Share is pressed (shared: true). The same browser gets the same link back, holding its latest list, as long as its name gives the same start;
@@ -21,7 +22,7 @@ export async function POST(req: Request) {
     let had: { slug?: string; base?: string; shared?: boolean } = {};
     try { had = mine ? JSON.parse(mine) : {}; } catch {}
     if (had.slug && had.base === base) {
-      await run([["SET", `list26:s:${had.slug}`, list], ...(shared && !had.shared ? [["SET", `list26:b:${by}`, JSON.stringify({ ...had, shared: true })]] : [])]);
+      await run([["SET", `list26:s:${had.slug}`, list], ...(shared && !had.shared ? [["SET", `list26:b:${by}`, JSON.stringify({ ...had, shared: true })], ["HINCRBY", DAYS, today(), 1]] : [])]);
       return Response.json({ slug: had.slug });
     }
     if (had.slug && !had.shared) await run([["DEL", `list26:s:${had.slug}`]]);
@@ -32,7 +33,8 @@ export async function POST(req: Request) {
       else if (base) { const [k] = (await run([["INCR", `list26:n:${base}`]])) as [number]; slug = `${base}-${k + 1}`; }
       const [ok] = (await run([["SET", `list26:s:${slug}`, list, "NX"]])) as [string | null];
       if (ok) {
-        await run([["SET", `list26:b:${by}`, JSON.stringify({ slug, base, shared })]]);
+        // a list shared for the first time counts toward that day on /stats (src/lib/stats.ts): a number, nothing else
+        await run([["SET", `list26:b:${by}`, JSON.stringify({ slug, base, shared })], ...(shared ? [["HINCRBY", DAYS, today(), 1]] : [])]);
         return Response.json({ slug });
       }
     }
