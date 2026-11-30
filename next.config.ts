@@ -20,6 +20,8 @@ const nextConfig: NextConfig = {
         // /2026/edit with a list in its address opens that list in the maker to change it (Edit on a shared list)
         { source: "/2026/edit", destination: "/top10" },
         { source: "/2026", destination: "/top10" },
+        // a short link to a shared list (src/lib/short.ts): /2026/casey, /2026/casey-2 …
+        { source: "/2026/:slug([a-z0-9-]{1,40})", destination: "/top10/short?slug=:slug" },
       ],
       afterFiles: [],
       fallback: [],
