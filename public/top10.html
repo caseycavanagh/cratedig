@@ -575,14 +575,15 @@ function lift(){if(!phone.matches){rise();return}requestAnimationFrame(()=>{cons
 // for them to fit, never so far that the place goes off the top
 const FIT=480,EDGE=24;
 let roomT=0;
-function rise(){clearTimeout(roomT);document.body.classList.add('room');requestAnimationFrame(()=>{const row=$('#q')?.closest('.row');if(!row)return;
+// only with a search open: a resize with none open (a window, the zoom) used to leave the room on, an empty tail the credit drifted into over the bar
+function rise(){if(at<0)return;clearTimeout(roomT);document.body.classList.add('room');requestAnimationFrame(()=>{const row=$('#q')?.closest('.row');if(!row)return;
   const top=row.getBoundingClientRect().top,want=Math.min(FIT,innerHeight*.6),
   y=Math.min(top-EDGE,top+row.offsetHeight+6+want-(innerHeight-EDGE));
   if(y<=4)return;const from=pg.scrollTop;pg.scrollBy({top:y,behavior:reduce?'auto':'smooth'});setTimeout(()=>{if(pg.scrollTop===from)pg.scrollBy({top:y})},450)})}
 function fitFound(){if(at<0)return;const bottom=visualViewport?visualViewport.offsetTop+visualViewport.height:innerHeight;
   fd.style.maxHeight=phone.matches?Math.max(150,bottom-fd.getBoundingClientRect().top-10)+'px':Math.max(150,Math.min(FIT,bottom-fd.getBoundingClientRect().top-EDGE))+'px'}
 // the keyboard coming up (or going) changes the visual viewport: place the row again once it settles
-let liftT=0;visualViewport?.addEventListener('resize',()=>{fitFound();clearTimeout(liftT);liftT=setTimeout(()=>{lift();setTimeout(fitFound,350)},120)});
+let liftT=0;visualViewport?.addEventListener('resize',()=>{fitFound();clearTimeout(liftT);liftT=setTimeout(()=>{if(at<0)return;lift();setTimeout(fitFound,350)},120)});
 visualViewport?.addEventListener('scroll',fitFound);pg.addEventListener('scroll',fitFound,{passive:true});
 // the mouse takes over from the arrow keys
 fd.addEventListener('pointermove',()=>fd.querySelector('.hit.hi')?.classList.remove('hi'));
