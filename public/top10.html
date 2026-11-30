@@ -682,13 +682,16 @@ function drawBar(){
 }
 nm.addEventListener('input',()=>{name=nm.value;drawName();save()});
 nm.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();nm.blur()}});
-async function copied(){try{await navigator.clipboard.writeText(link())}catch{prompt('Copy this link',link());return}morph('done');doneT=setTimeout(()=>morph('icons'),1600)}
+// each copy or share counts the list toward the Crate Dig chart of 2026 (/api/picks): a random id per browser, so its latest list is the one counted
+function count(){try{let by=localStorage.getItem('chart-by');if(!by){by=Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>(b%36).toString(36)).join('');localStorage.setItem('chart-by',by)}
+  const picks=filled().filter(r=>r.src!=='w').map(r=>({artist:r.artist,title:r.title}));if(picks.length)fetch('/api/picks',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({by,picks}),keepalive:true}).catch(()=>{})}catch{}}
+async function copied(){count();try{await navigator.clipboard.writeText(link())}catch{prompt('Copy this link',link());return}morph('done');doneT=setTimeout(()=>morph('icons'),1600)}
 one.addEventListener('click',async e=>{
   const b=e.target.closest('[data-k]'),k=b?.dataset.k;
   if(k==='col'){morph('cols');cols.querySelector('.dot[aria-pressed=true]')?.focus({preventScroll:true});return}
   if(k==='close'){morph('icons');one.querySelector('[data-k=col]').focus({preventScroll:true});return}
   if(k==='copy'){copied();return}
-  if(k==='share'){if(navigator.share){try{await navigator.share({title:whose(),url:link()})}catch{}}else copied();return}
+  if(k==='share'){if(navigator.share){count();try{await navigator.share({title:whose(),url:link()})}catch{}}else copied();return}
   // a color dot; your own opens text and page pickers, starting from the colors on screen
   const d=e.target.closest('.dot');
   if(d){const t=d.dataset.t;if(t==='x'){openCust();return}if(t===look.t)return;look={t};hFor='';d.focus({preventScroll:true});paint();drawBar();save()}
