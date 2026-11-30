@@ -1,9 +1,9 @@
 import { kv } from "@/lib/kv";
-import { cleanQuery, slugOf } from "@/lib/short";
+import { cleanQuery, code, slugOf } from "@/lib/short";
 
 // POST /api/share { by, q } → { slug }: a short link for a 2026 list (src/lib/short.ts). The maker (public/top10.html) asks when Copy link
 // or Share is pressed. The same browser gets the same link back, holding its latest list, as long as its name gives the same start;
-// a new name, or a new browser, gets a new one: the name, else the name and the next free number.
+// a new name, or a new browser, gets a new one: the name, else the name and the next free number; no name, a random code.
 const ID = /^[a-z0-9]{8,40}$/;
 
 export async function POST(req: Request) {
@@ -25,8 +25,8 @@ export async function POST(req: Request) {
     }
     // the next free name: casey, casey-2, casey-3 … (SET NX, so two people pressing at once can't land on the same one)
     for (let tries = 0; tries < 8; tries++) {
-      const [k] = (await run([["INCR", `list26:n:${base}`]])) as [number];
-      const slug = k === 1 ? base : `${base}-${k}`;
+      let slug = code();
+      if (base) { const [k] = (await run([["INCR", `list26:n:${base}`]])) as [number]; slug = k === 1 ? base : `${base}-${k}`; }
       const [ok] = (await run([["SET", `list26:s:${slug}`, list, "NX"]])) as [string | null];
       if (ok) {
         await run([["SET", `list26:b:${by}`, JSON.stringify({ slug, base })]]);
