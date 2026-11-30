@@ -169,7 +169,27 @@ export function titleCard({ title, sub, foot, host }: { title: string; sub: stri
   );
 }
 
-// a shared top 10 (/og/2026): the title card in the list's own colors, its name, then its ten covers in a row with their numbers under them.
+// the 2026 cards' band (pick B from the square sheet, 2026-11-30): mark and title centered, the title on two lines (split before " of "),
+// the mark lined up with the title's top, so an app that crops the picture to its middle 630 px square still shows all of it
+function band2026(title: string, fg: string) {
+  const cut = title.lastIndexOf(" of ");
+  const lines = cut > 0 ? [title.slice(0, cut), title.slice(cut + 1)] : [title];
+  return (
+    <div style={{ height: 200, display: "flex", alignItems: "center" }}>
+      <div style={{ display: "flex", alignItems: "flex-start", gap: 24 }}>
+        <svg width={52} height={52} viewBox="0 0 350 350" style={{ marginTop: MARK_TOP }}>
+          {MARK.map((d, i) => <path key={i} fill={fg} fillRule="evenodd" d={d} />)}
+        </svg>
+        <div style={{ display: "flex", flexDirection: "column", fontSize: 54, fontWeight: 500, letterSpacing: "-0.03em", lineHeight: 1.04 }}>
+          {lines.map((l, i) => <span key={i} style={{ whiteSpace: "nowrap" }}>{l}</span>)}
+        </div>
+      </div>
+    </div>
+  );
+}
+const MARK_TOP = 8;
+
+// a shared top 10 (/og/2026): the title card in the list's own colors, its title over its ten covers.
 // Without covers (an old link) the numbers stand alone. A missing cover is a soft square
 export function top10Card({ title, bg, fg, n, covers = [] }: { title: string; bg: string; fg: string; n: string; covers?: (string | null)[] }) {
   const any = covers.some(Boolean);
@@ -181,24 +201,21 @@ export function top10Card({ title, bg, fg, n, covers = [] }: { title: string; bg
       {MARK.map((d, i) => <path key={i} fill={fg} fillRule="evenodd" d={d} />)}
     </svg>
   );
-  // with covers (Casey's pick H, 2026-11-24): a band with the mark and "My top 10 albums of 2026" (no address, Casey 2026-11-27), then the ten covers
-  // edge to edge, five across, 240 px each, no numbers; a missing cover is a soft square
+  // with covers (Casey's pick H, 2026-11-24; B from the square sheet, 2026-11-30): apps that crop the picture to its middle 630 px square
+  // (WhatsApp, Slack's small preview) still get the whole title (band2026). Then the ten covers, five across, 215 px each, centered, no numbers;
+  // a missing cover is a soft square
   if (any) {
-    const size = title.length > 34 ? 40 : title.length > 24 ? 50 : 58;
     return new ImageResponse(
       (
-        <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: bg, color: fg, fontFamily: "Instrument Sans" }}>
-          <div style={{ height: 150, display: "flex", alignItems: "center", gap: 22, padding: "0 56px" }}>
-            {logo(44)}
-            <div style={{ flex: 1, fontSize: size, fontWeight: 500, letterSpacing: "-0.03em", lineHeight: 1.1, lineClamp: 1, display: "block" }}>{title}</div>
-          </div>
-          <div style={{ display: "flex", flexWrap: "wrap", width: 1200 }}>
+        <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", alignItems: "center", background: bg, color: fg, fontFamily: "Instrument Sans" }}>
+          {band2026(title, fg)}
+          <div style={{ display: "flex", flexWrap: "wrap", width: 1075 }}>
             {Array.from({ length: 10 }, (_, i) =>
               covers[i] ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img key={i} src={covers[i] as string} width={240} height={240} alt="" style={{ objectFit: "cover" }} />
+                <img key={i} src={covers[i] as string} width={215} height={215} alt="" style={{ objectFit: "cover" }} />
               ) : (
-                <div key={i} style={{ width: 240, height: 240, background: soft }} />
+                <div key={i} style={{ width: 215, height: 215, background: soft }} />
               ),
             )}
           </div>
@@ -236,23 +253,18 @@ export function blank2026Card({ title, covers = [] }: { title: string; covers?: 
   const any = covers.some(Boolean);
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: bg, color: fg, fontFamily: "Instrument Sans" }}>
-        <div style={{ height: 150, display: "flex", alignItems: "center", gap: 22, padding: "0 56px" }}>
-          <svg width={44} height={44} viewBox="0 0 350 350">
-            {MARK.map((d, i) => <path key={i} fill={fg} fillRule="evenodd" d={d} />)}
-          </svg>
-          <div style={{ flex: 1, fontSize: 58, fontWeight: 500, letterSpacing: "-0.03em", lineHeight: 1.1, lineClamp: 1, display: "block" }}>{title}</div>
-        </div>
-        <div style={{ display: "flex", flexWrap: "wrap", width: 1200 }}>
+      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", alignItems: "center", background: bg, color: fg, fontFamily: "Instrument Sans" }}>
+        {band2026(title, fg)}
+        <div style={{ display: "flex", flexWrap: "wrap", width: 1075 }}>
           {Array.from({ length: 10 }, (_, i) =>
             any && covers[i] ? (
-              <div key={i} style={{ position: "relative", width: 240, height: 240, display: "flex" }}>
+              <div key={i} style={{ position: "relative", width: 215, height: 215, display: "flex" }}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={covers[i] as string} width={240} height={240} alt="" style={{ objectFit: "cover" }} />
-                <div style={{ position: "absolute", left: 0, top: 0, width: 240, height: 240, background: bg, opacity: 0.55 }} />
+                <img src={covers[i] as string} width={215} height={215} alt="" style={{ objectFit: "cover" }} />
+                <div style={{ position: "absolute", left: 0, top: 0, width: 215, height: 215, background: bg, opacity: 0.55 }} />
               </div>
             ) : (
-              <div key={i} style={{ width: 240, height: 240, background: soft, border: `1px solid ${bg}`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 72, color: "rgba(255,255,255,.45)" }}>
+              <div key={i} style={{ width: 215, height: 215, background: soft, border: `1px solid ${bg}`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 72, color: "rgba(255,255,255,.45)" }}>
                 {any ? "" : String(i + 1)}
               </div>
             ),
