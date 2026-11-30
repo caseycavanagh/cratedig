@@ -525,8 +525,8 @@ fd.addEventListener('click',async e=>{
   if(r.group){busy.add(k);showFound();try{r=await V.pick(r)}catch{busy.delete(k);status='';showFound();return}busy.delete(k)}
   if(slots.some(x=>x&&key(x)===k)||slots[i])return;
   slots[i]=r;wait=false;found=[];status='';const q=$('#q');if(q)q.value='';hush();
-  // done: the search closes, and every place is quiet again
-  at=-1;draw();
+  // the search moves on to the next empty place (after this one, then from the top); with all ten in, it closes
+  const n=firstGap(i+1);at=n;draw(n>=0);if(n>=0)lift();
   const li=ls.querySelector(`[data-i="${i}"]`);if(li)li.animate(reduce?[{opacity:0},{opacity:1}]:[{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:200,easing:EASE});
 });
 ls.addEventListener('click',e=>{
