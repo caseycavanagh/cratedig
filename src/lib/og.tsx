@@ -169,8 +169,6 @@ export function titleCard({ title, sub, foot, host }: { title: string; sub: stri
   );
 }
 
-// a shared top 10 (/og/2026): the title card in the list's own colors, its title over its ten covers.
-// Without covers (an old link) the numbers stand alone. A missing cover is a soft square
 // the 2026 cards' band (pick B from the square sheet, 2026-11-30): mark and title centered, the title on two lines (split before " of "),
 // the mark lined up with the title's top, so an app that crops the picture to its middle 630 px square still shows all of it
 function band2026(title: string, fg: string) {
@@ -191,6 +189,8 @@ function band2026(title: string, fg: string) {
 }
 const MARK_TOP = 8;
 
+// a shared top 10 (/og/2026): the title card in the list's own colors, its title over its ten covers.
+// Without covers (an old link) the numbers stand alone. A missing cover is a soft square
 export function top10Card({ title, bg, fg, n, covers = [] }: { title: string; bg: string; fg: string; n: string; covers?: (string | null)[] }) {
   const any = covers.some(Boolean);
   // a tenth of the text color over the background (satori has no color-mix)
