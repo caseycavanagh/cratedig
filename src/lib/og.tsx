@@ -227,3 +227,39 @@ export function top10Card({ title, bg, fg, n, covers = [] }: { title: string; bg
     { width: 1200, height: 630, headers: { "Cache-Control": CACHE }, fonts: fonts() },
   );
 }
+
+// the maker itself, before anyone's list (/og/2026 with no records; Casey's pick C, 2026-11-30): a shared list's band and grid (H) in Night,
+// with "Make your top 10 of 2026" and the year's records faded under the page color, so they read as the year and not as someone's picks.
+// Without covers the ten places are soft squares with their numbers
+export function blank2026Card({ title, covers = [] }: { title: string; covers?: (string | null)[] }) {
+  const bg = "#121212", fg = "#ffffff", soft = "#2a2a2a";
+  const any = covers.some(Boolean);
+  return new ImageResponse(
+    (
+      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: bg, color: fg, fontFamily: "Instrument Sans" }}>
+        <div style={{ height: 150, display: "flex", alignItems: "center", gap: 22, padding: "0 56px" }}>
+          <svg width={44} height={44} viewBox="0 0 350 350">
+            {MARK.map((d, i) => <path key={i} fill={fg} fillRule="evenodd" d={d} />)}
+          </svg>
+          <div style={{ flex: 1, fontSize: 58, fontWeight: 500, letterSpacing: "-0.03em", lineHeight: 1.1, lineClamp: 1, display: "block" }}>{title}</div>
+        </div>
+        <div style={{ display: "flex", flexWrap: "wrap", width: 1200 }}>
+          {Array.from({ length: 10 }, (_, i) =>
+            any && covers[i] ? (
+              <div key={i} style={{ position: "relative", width: 240, height: 240, display: "flex" }}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={covers[i] as string} width={240} height={240} alt="" style={{ objectFit: "cover" }} />
+                <div style={{ position: "absolute", left: 0, top: 0, width: 240, height: 240, background: bg, opacity: 0.55 }} />
+              </div>
+            ) : (
+              <div key={i} style={{ width: 240, height: 240, background: soft, border: `1px solid ${bg}`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 72, color: "rgba(255,255,255,.45)" }}>
+                {any ? "" : String(i + 1)}
+              </div>
+            ),
+          )}
+        </div>
+      </div>
+    ),
+    { width: 1200, height: 630, headers: { "Cache-Control": CACHE }, fonts: fonts() },
+  );
+}
