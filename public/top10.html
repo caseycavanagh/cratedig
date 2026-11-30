@@ -293,6 +293,32 @@ h1{overflow-wrap:anywhere}
 .pc input::-webkit-color-swatch{border:1px solid var(--t3);border-radius:50%}
 .pc input::-moz-color-swatch{border:1px solid var(--t3);border-radius:50%}
 
+
+/* name first (Casey's pick, 2026-11-30: F1c + F1e + F1f): a new list opens on its own screen that asks whose it is. The question sits where the
+   title goes, the address the name makes fills in under the field, and Start my list hands over to the maker: the title comes back,
+   the name signs it, and the list drops in. Shown only on a list with no name and no records that hasn't been asked before */
+.ask{display:none}
+body.asking .ask{display:block}
+body.asking .side,body.asking .lw,body.asking .from,body.asking .dock,body.asking .note{display:none}
+.ask h2{font-size:var(--fs-6);font-weight:500;letter-spacing:-.02em;line-height:1.1}
+.ask .af{display:block;width:100%;margin-top:20px;padding:0 0 8px;border:0;border-bottom:2px solid color-mix(in srgb,var(--fg) 30%,transparent);border-radius:0;background:none;
+  font-size:var(--fs-5);font-weight:500;letter-spacing:-.02em;line-height:1.25;color:var(--fg);caret-color:var(--fg);outline:none;transition:border-color .2s}
+.ask .af:focus{border-bottom-color:color-mix(in srgb,var(--fg) 70%,transparent)}
+.ask .af::placeholder{color:var(--t3)}
+.ask .al{margin-top:10px;font-size:var(--fs-2);font-weight:500;line-height:1.3;color:var(--m);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ask .al b{font-weight:500;color:var(--fg)}
+.ask .go{display:flex;flex-wrap:wrap;align-items:center;gap:16px 24px;margin-top:32px}
+.ask .st{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;height:48px;padding:0 28px;border-radius:var(--r-pill);background:var(--fg);color:var(--on-fg);font-size:var(--fs-4);font-weight:500;white-space:nowrap;transition:background-color .2s,color .2s,transform .35s var(--ease)}
+.ask .st:active{transform:scale(.97);transition-duration:.08s}
+.ask .st:focus-visible{outline:1px solid var(--ring);outline-offset:3px}
+.ask .st[aria-disabled=true]{background:var(--soft);color:var(--t3);cursor:default}
+.ask .sk{padding:8px 0}
+@media(max-width:900px){.ask h2{font-size:var(--fs-5)}.ask .go{flex-direction:column;align-items:stretch;gap:6px}.ask .st{width:100%}.ask .sk{align-self:center;padding:12px 16px}}
+/* the hand-over: the question goes on a quick fade, the title, its byline and the list drop in */
+body.handing .side,body.handing .lw{animation:dropin .6s var(--ease) both}
+body.handing .lw{animation-delay:.08s}
+@keyframes dropin{from{opacity:0;translate:0 -10px}}
+@media(prefers-reduced-motion:reduce){body.handing .side,body.handing .lw{animation:fade .3s both}@keyframes fade{from{opacity:0}}}
 /* the note: the crate's bar note (.dsay), glass over the glass bar. It stays until your next change, so Undo is always there */
 .note{position:fixed;z-index:var(--z-bar);left:50%;bottom:calc(var(--db) + var(--H) + 14px);--db:calc(env(safe-area-inset-bottom) + 28px);--H:54px;display:flex;align-items:center;gap:12px;max-width:calc(100vw - 32px);box-sizing:border-box;height:40px;padding:0 6px 0 16px;border-radius:var(--r-pill);background:var(--glass);border:1px solid var(--line);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:var(--float);color:var(--fg);font-size:var(--fs-3);
   opacity:0;visibility:hidden;translate:-50% 10px;transition:opacity .15s var(--out),visibility 0s .15s,translate 0s .15s}
@@ -329,8 +355,17 @@ body.colors .note{opacity:0;visibility:hidden;transition:opacity .12s,visibility
 </style>
 </head>
 <body class="none">
+<script>/* name first, decided before anything paints so the list doesn't flash first (the same test runs again at start, below) */
+try{const q=new URLSearchParams(location.search),v=JSON.parse(localStorage.getItem('top10-2026')||'null');
+  if(!['d','m','c','s'].some(k=>q.get(k))&&!(v&&((v.name||'').trim()||v.asked||(v.slots||[]).some(Boolean)||(v.list||[]).length)))document.body.classList.add('asking')}catch{}</script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="mark" viewBox="0 0 350 350"><path style="opacity:clamp(var(--lo,.16),calc(var(--p,1)*4 - 3 + var(--i)),1);--i:0" d="M157.145 0.0252864C160.03 -0.268345 162.5 2.03448 162.5 4.94184V20.1458C162.5 22.7538 160.496 24.9183 157.911 25.2131C83.1157 33.7382 25.0003 97.5464 25 175C25 252.453 83.1156 316.262 157.911 324.787C160.496 325.082 162.5 327.245 162.5 329.853V345.057C162.5 347.965 160.03 350.268 157.145 349.975C68.8822 340.985 0 266.079 0 175C0.000299011 83.9203 68.8823 9.01514 157.145 0.0252864Z"/><path style="opacity:clamp(var(--lo,.16),calc(var(--p,1)*4 - 3 + var(--i)),1);--i:0" d="M187.5 4.94282C187.5 2.03527 189.97 -0.268454 192.855 0.0252864C281.118 9.01516 350 83.9211 350 175.001C350 266.08 281.118 340.985 192.855 349.975C189.97 350.269 187.5 347.966 187.5 345.058V329.853C187.5 327.245 189.504 325.082 192.089 324.787C266.884 316.262 325 252.454 325 175.001C325 97.5471 266.884 33.7373 192.089 25.2121C189.504 24.9174 187.5 22.7538 187.5 20.1458V4.94282Z"/><path style="opacity:clamp(var(--lo,.16),calc(var(--p,1)*4 - 3 + var(--i)),1);--i:1" d="M157.017 50.6613C159.943 50.2375 162.5 52.5624 162.5 55.5269V70.8483C162.5 73.3761 160.618 75.495 158.133 75.9195C110.937 83.9772 75.0003 125.27 75 175C75 224.729 110.936 266.022 158.133 274.079C160.618 274.504 162.5 276.623 162.5 279.151V294.473C162.5 297.438 159.943 299.763 157.017 299.34C96.5016 290.577 50 238.246 50 175C50.0003 111.753 96.5018 59.4244 157.017 50.6613Z"/><path style="opacity:clamp(var(--lo,.16),calc(var(--p,1)*4 - 3 + var(--i)),1);--i:1" d="M187.5 55.5279C187.5 52.5633 190.057 50.2374 192.983 50.6613C253.498 59.4244 300 111.754 300 175.001C300 238.247 253.498 290.576 192.983 299.339C190.057 299.763 187.5 297.438 187.5 294.473V279.151C187.5 276.623 189.381 274.504 191.867 274.079C239.063 266.022 275 224.73 275 175.001C275 125.271 239.064 83.9772 191.867 75.9195C189.381 75.4951 187.5 73.3762 187.5 70.8483V55.5279Z"/><path style="opacity:clamp(var(--lo,.16),calc(var(--p,1)*4 - 3 + var(--i)),1);--i:2" d="M156.713 101.879C159.712 101.123 162.5 103.489 162.5 106.59V122.448C162.5 124.733 160.947 126.705 158.79 127.447C139.132 134.215 125 152.948 125 175C125 197.051 139.132 215.785 158.79 222.553C160.947 223.295 162.5 225.266 162.5 227.552V243.409C162.5 246.51 159.712 248.877 156.713 248.121C124.13 239.916 100 210.29 100 175C100 139.709 124.13 110.084 156.713 101.879Z"/><path style="opacity:clamp(var(--lo,.16),calc(var(--p,1)*4 - 3 + var(--i)),1);--i:2" d="M187.5 106.59C187.5 103.489 190.287 101.123 193.286 101.878C225.869 110.083 250 139.709 250 175.001C250 210.291 225.869 239.917 193.286 248.122C190.287 248.877 187.5 246.51 187.5 243.41V227.551C187.5 225.266 189.053 223.294 191.21 222.552C210.868 215.784 225 197.052 225 175.001C225 152.949 210.868 134.215 191.21 127.447C189.053 126.705 187.5 124.734 187.5 122.448V106.59Z"/><path style="opacity:clamp(var(--lo,.16),calc(var(--p,1)*4 - 3 + var(--i)),1);--i:3" d="M174.622 150.689C188.429 150.689 199.622 161.91 199.622 175.751C199.622 189.593 188.429 200.814 174.622 200.814C160.815 200.814 149.622 189.593 149.622 175.751C149.622 161.91 160.815 150.689 174.622 150.689ZM174.622 170.739C171.861 170.739 169.622 172.983 169.622 175.751C169.622 178.52 171.861 180.764 174.622 180.764C177.383 180.764 179.622 178.52 179.622 175.751C179.622 172.983 177.383 170.739 174.622 170.739Z" fill-rule="evenodd"/></symbol></svg>
 <div class="pg" id="pg"><header class="hdr"><a class="logo" href="/" aria-label="Crate Dig"><svg aria-hidden="true"><use href="#mark"/></svg></a></header><main class="t" id="mk">
+  <section class="ask" id="ask" aria-labelledby="askH">
+    <h2 id="askH">Whose top 10?</h2>
+    <input class="af" id="askN" maxlength="40" autocomplete="given-name" enterkeyhint="go" placeholder="Your name" aria-labelledby="askH">
+    <p class="al" id="askL" aria-live="polite"></p>
+    <div class="go"><button type="button" class="st" id="askGo" aria-disabled="true">Start my list</button><button type="button" class="lk sk" id="askSkip">Skip</button></div>
+  </section>
   <div class="side">
     <div class="ttl"><h1 id="h">My top 10 in 2026</h1><p class="by"><span><i class="bl"></i>by</span><span class="nmw"><span class="mir" aria-hidden="true">Your name</span><input id="nm" maxlength="40" autocomplete="given-name" placeholder="Your name" aria-label="Your name"></span></p></div>
     <button type="button" class="clr lk" id="rs" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 3.5v4h4"/></svg>Start over</button>
@@ -365,7 +400,7 @@ const IC={
   link:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>'
 };
 // slots: the ten places, a record or null. A list can have gaps while you make it; its link closes them up
-let slots=Array(TEN).fill(null),at=0,name='',look={t:'a'},from='';
+let slots=Array(TEN).fill(null),at=0,name='',look={t:'a'},from='',asked=false;
 const filled=()=>slots.filter(Boolean);
 const firstGap=(from=0)=>{for(let k=0;k<TEN;k++){const i=(from+k)%TEN;if(!slots[i])return i}return -1};
 // the presets: [name, background, text, numbers]. a is the crate's own colors. Keep in step with PRESETS in src/lib/top10.ts
@@ -409,7 +444,7 @@ async function sampleCover(){
 }
 const whose=()=>name.trim()?`My top 10 in ${YEAR} by ${name.trim()}`:`My top 10 in ${YEAR}`;
 const cover=r=>`<span class="cv">${r.thumb?`<img src="${esc(r.thumb)}" alt="" draggable="false"${r.fallback?` data-fallback="${esc(r.fallback)}"`:''}>`:''}</span>`;
-function save(){try{localStorage.setItem(KEY,JSON.stringify({name,slots:slots.map(r=>r?.src==='w'?null:r),look,from}))}catch{}barSoon()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({name,slots:slots.map(r=>r?.src==='w'?null:r),look,from,asked}))}catch{}barSoon()}
 // the link: the list in its address, gaps closed up, opened on the crate page, ranked
 function link(){const u=new URL(V.link(name,filled().filter(r=>r.src!=='w'),'/2026')),c=colors();
   if(look.t!=='a')u.searchParams.set('t',look.t);
@@ -731,6 +766,20 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(shape==='cols'||sh
 addEventListener('resize',fit);
 requestAnimationFrame(fit);document.fonts?.ready.then(fit);
 
+
+// ---- name first: whose top 10, on its own screen, before the list. The address it makes fills in as you type (the server's slugOf in src/lib/short.ts;
+// a name already taken gets -2 when it's shared). Start my list (or Enter) signs the list; Skip goes straight to it. Asked once per device ----
+const askN=$('#askN'),askL=$('#askL'),askGo=$('#askGo');
+const slugOf=v=>{const s=v.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,30).replace(/-+$/,'');return s==='edit'||s==='og'?s+'-list':s};
+const drawAsk=()=>{const sl=slugOf(askN.value);askL.innerHTML=`${esc(location.host)}/2026/${sl?`<b>${esc(sl)}</b>`:'your-name'}`;askGo.setAttribute('aria-disabled',!sl)};
+function askFirst(){document.body.classList.add('asking');drawAsk();if(fine)askN.focus({preventScroll:true})}
+function endAsk(){asked=true;save();document.activeElement?.blur?.();document.body.classList.remove('asking');
+  document.body.classList.add('handing');setTimeout(()=>document.body.classList.remove('handing'),900);$('#pg').scrollTop=0;placeDash();fit()} // the bar was hidden, so it takes its width now
+askN.addEventListener('input',drawAsk);
+const askStart=()=>{const v=askN.value.trim();if(!slugOf(v))return;name=v.slice(0,40);drawName();endAsk()};
+askGo.addEventListener('click',askStart);
+askN.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();askStart()}});
+$('#askSkip').addEventListener('click',endAsk);
 // ---- start: a list in the address (to change it), else the one made on this device ----
 (async()=>{
   const p=new URLSearchParams(location.search);let list=null;
@@ -739,7 +788,7 @@ requestAnimationFrame(fit);document.fonts?.ready.then(fit);
     look=SC[t]?{t}:(t==='h'||t==='x')&&HEX.test(bg||'')&&HEX.test(fg||'')?{t,bg:'#'+bg,fg:'#'+fg,...(HEX.test(n||'')?{n:'#'+n}:{})}:{t:'a'}}
   else try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){name=s.name||'';
     if(Array.isArray(s.slots))slots=Array.from({length:TEN},(_,i)=>s.slots[i]||null);else list=(s.list||[]).slice(0,TEN); // lists saved before gaps
-    from=s.from||'';
+    from=s.from||'';asked=!!s.asked;
     if(s.look&&(SC[s.look.t]||HEX.test((s.look.bg||'').slice(1))))look=s.look}}catch{}
   let was=null,edited=false;
   if(list){slots=Array.from({length:TEN},(_,i)=>list[i]||null);
@@ -748,6 +797,7 @@ requestAnimationFrame(fit);document.fonts?.ready.then(fit);
       try{const w=JSON.parse(was||'null');if(!w?.slots?.some(Boolean)&&!w?.list?.length)was=null}catch{was=null}}}
   if(look.t==='h'){const one=filled()[0];hFor=one?key(one):''}
   at=-1;paint();drawName();draw();
+  if(!list&&!name.trim()&&!filled().length&&!asked)askFirst();else document.body.classList.remove('asking');
   // the address bar shows this list's short link from the start (it was kept up to date as the list changed)
   if(filled().length){let m='';try{m=localStorage.getItem('list26-mine')||''}catch{}if(m&&!edited)bar(m);else barSoon()}
   if(was)tell('Your other list was replaced',()=>{try{localStorage.setItem(KEY,was)}catch{}location.reload()});
