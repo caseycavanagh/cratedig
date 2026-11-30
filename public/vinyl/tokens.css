@@ -22,6 +22,8 @@
   /* surfaces: a button under the pointer, a sheet, and the frosted glass of anything floating */
   --soft:#232325;--sheet:#1e1e20;--glass:rgba(30,30,32,.72);--blur:blur(24px) saturate(1.4);
   /* fills under a pointer, pressed and picked, and the one focus ring (Tab only) */
+  /* one loud color, for a sticker that announces something new (the 2026 maker on the coming soon page): the 2026 maker's Lemon */
+  --lemon:#f4d23c;--on-lemon:#1a1606;
   --hov:#ffffff0f;--prs:#ffffff14;--sel:#ffffff1f;--ring:#ffffff3d;
 
   /* corners: covers, things inside a panel (the panel's 20 less its 6px padding, so the curves run parallel), panels, pills */

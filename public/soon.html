@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-title" content="Crate Dig">
 <!-- the coming soon page (Casey, 2026-11-25), served at / through src/app/soon. The loading sleeve from the crate (public/index.html, "Loading"):
      ink fills the mark's grooves, then the sleeve turns over, and its back has the words. The email signup drops down from under it and stays;
-     a click turns the sleeve back and forth. Its back is a wall of type with the name and a link to Casey's crate along the foot; the line about what it is sits over the field, whose own words say what the email is for. Emails go to /api/notify. Casey's crates are at /casey. -->
+     a click turns the sleeve back and forth. Its back is a wall of type with the name along the foot; the line about what it is sits over the field, whose own words say what the email is for. Emails go to /api/notify. Casey's crates are at /casey. -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Crate Dig">
 <meta property="og:title" content="Crate Dig">
@@ -64,22 +64,15 @@ button,input{font:inherit;color:inherit}
 .bk{transform:rotateY(180deg)}
 
 /* the back, a wall of type (Casey's pick, 2026-11-27): the headline as big as the sleeve takes, three lines flush left,
-   and along the foot the name on the left and the way into Casey's crate on the right, both a little smaller on a small sleeve so they share the line */
+   and along the foot the name, a little smaller on a small sleeve (the way into Casey's crate moved under the signup, 2026-11-30) */
 .bkin{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;justify-content:space-between;padding:7%}
 h1{font-size:calc(var(--S)*.235);font-weight:700;line-height:.86;letter-spacing:-.055em;margin-left:-.04em}
 .foot{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .name{display:flex;align-items:center;gap:clamp(8px,calc(var(--S)*.03),10px);font-size:clamp(var(--fs-2),calc(var(--S)*.05),var(--fs-4));font-weight:var(--w-name);letter-spacing:-.01em;white-space:nowrap}
 .name svg{flex:none;width:clamp(22px,calc(var(--S)*.083),28px);height:clamp(22px,calc(var(--S)*.083),28px);fill:currentColor}
-/* it only takes a tap while the back is up, and stays drawn until the sleeve is halfway round; 12px of padding around it (taken back by the margin) makes it easy to hit */
-.cr{display:inline-flex;align-items:center;gap:6px;padding:12px;margin:-12px;font-size:clamp(var(--fs-1),calc(var(--S)*.045),var(--fs-3));font-weight:500;color:var(--t2);white-space:nowrap;transition:color .2s;-webkit-tap-highlight-color:transparent}
-.cr svg{flex:none;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;transition:translate .5s var(--ease)}
-@media(hover:hover){.cr:hover{color:var(--fg)}.cr:hover svg{translate:3px 0}}
-.cr:active{opacity:.6}
-.pg:not(.turned) .cr{pointer-events:none;visibility:hidden;transition:visibility 0s .55s}
-
 /* the signup drops down from under the sleeve right after the first turn, then stays put */
 /* it sits above the sleeve's shadow (which would grey it), and is clipped at the sleeve's edge while it comes down, so it seems to come from under it */
-.sign{position:relative;z-index:2;width:var(--S);display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;margin-top:32px}
+.sign{position:relative;z-index:2;width:max(var(--S),min(280px,calc(100vw - 40px)));display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;margin-top:32px}
 .js .sign{opacity:0;translate:0 -48px;clip-path:inset(16px -40px -40px)}
 .js .shown .sign{opacity:1;translate:0 0;clip-path:inset(0 -40px -40px);transition:opacity .3s ease-out .45s,translate .55s var(--ease) .45s,clip-path .55s var(--ease) .45s}
 /* what it is, over the field; the field's own words say what the email is for */
@@ -105,11 +98,25 @@ h1{font-size:calc(var(--S)*.235);font-weight:700;line-height:.86;letter-spacing:
 .busy .btn{opacity:.6}
 .oops{margin-top:10px;color:var(--t2);font-size:var(--fs-3)}
 .oops:empty{display:none}
-/* the way into the 2026 maker (launch, 2026-12-01), under the signup, drawn like the way into Casey's crate */
-.y26{margin-top:22px;display:inline-flex;align-items:center;gap:6px;font-size:var(--fs-3);font-weight:500;color:var(--fg);white-space:nowrap;-webkit-tap-highlight-color:transparent;transition:opacity .2s}
-.y26 svg{flex:none;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;transition:translate .5s var(--ease)}
-@media(hover:hover){.y26:hover svg{translate:3px 0}}
-.y26:active{opacity:.6}
+/* the way into the 2026 maker (launch, 2026-12-01; Casey's pick, 2026-11-30): a round sticker in the page's top right corner, off the sleeve, in lemon,
+   slapped on last, once the signup is down, then a slight wiggle now and then. On a phone the page keeps the corner free above the sleeve */
+.stk{--D:clamp(84px,11vw,124px);--edge:clamp(16px,2.5vw,36px);position:absolute;z-index:3;top:max(var(--edge),env(safe-area-inset-top));right:max(var(--edge),env(safe-area-inset-right));width:var(--D);height:var(--D);border-radius:50%;
+  background:var(--lemon);color:var(--on-lemon);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1;rotate:-9deg;
+  box-shadow:0 1px 2px #0007,0 8px 18px -8px #000c,inset 0 1px 0 #ffffff59,inset 0 -1px 0 #0000001f;-webkit-tap-highlight-color:transparent}
+.stk small{font-size:calc(var(--D)*.115);font-weight:600;opacity:.72}
+.stk b{font-size:calc(var(--D)*.235);font-weight:700;letter-spacing:-.04em;margin:.16em 0 .1em}
+.stk span{font-size:calc(var(--D)*.125);font-weight:600;letter-spacing:-.01em}
+.js .stk{opacity:0;scale:1.15;transition:opacity .2s ease-out,scale .45s var(--ease)}
+.js .stuck .stk{opacity:1;scale:1}
+.stuck .stk{animation:wig 7s ease-in-out .5s infinite}
+@keyframes wig{0%,84%,100%{rotate:-9deg}87%{rotate:-4deg}90%{rotate:-13deg}93%{rotate:-6deg}96%{rotate:-10deg}}
+@media(hover:hover){.stk:hover{animation:wig 1.2s ease-in-out -1s 1}}
+.js .stuck .stk:active,.stk:active{scale:.96;transition-duration:.08s}
+/* the way into Casey's crate, under the signup (Casey, 2026-11-30: moved off the sleeve, into the place the 2026 link had) */
+.cr{margin-top:14px;display:inline-flex;align-items:center;gap:6px;padding:8px 12px;margin-bottom:-8px;font-size:var(--fs-3);font-weight:500;color:var(--t2);white-space:nowrap;transition:color .2s;-webkit-tap-highlight-color:transparent}
+.cr svg{flex:none;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;transition:translate .5s var(--ease)}
+@media(hover:hover){.cr:hover{color:var(--fg)}.cr:hover svg{translate:3px 0}}
+.cr:active{opacity:.6}
 /* who made it: at the foot of the page, clear of the home indicator; the page keeps 50px free for it so the signup never runs into it */
 .by{position:absolute;left:0;right:0;bottom:max(20px,env(safe-area-inset-bottom));display:flex;justify-content:center;pointer-events:none}
 .by a{pointer-events:auto;font-size:var(--fs-2);font-weight:500;color:var(--t2);white-space:nowrap;transition:color .2s}
@@ -117,7 +124,14 @@ h1{font-size:calc(var(--S)*.235);font-weight:700;line-height:.86;letter-spacing:
 
 @media(max-width:700px){
   .sign{margin-top:24px}
+  .pg{--S:max(240px,min(520px,calc(100vw - 40px),calc(100svh - 290px - 72px)));padding-top:calc(max(20px,env(safe-area-inset-top)) + 72px)}
 }
+/* a short phone (an SE): a smaller sticker, and the sleeve may go a little under 240 so the corner stays clear and nothing scrolls */
+@media(max-width:700px) and (max-height:620px){
+  .stk{--D:70px}
+  .pg{--S:max(200px,min(520px,calc(100vw - 40px),calc(100svh - 290px - 66px)));padding-top:calc(max(20px,env(safe-area-inset-top)) + 66px)}
+}
+@media(prefers-reduced-motion:reduce){.stk,.stuck .stk,.stk:hover{animation:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -128,7 +142,7 @@ h1{font-size:calc(var(--S)*.235);font-weight:700;line-height:.86;letter-spacing:
     <div class="lsl fr" id="ink" aria-hidden="true"><svg class="mk hi" viewBox="0 0 350 350"><use href="#mark"/></svg><svg class="mk lo" viewBox="0 0 350 350"><use href="#mark"/></svg><svg class="mk base" viewBox="0 0 350 350"><use href="#mark"/></svg><svg class="mk ink" viewBox="0 0 350 350"><use href="#mark"/></svg></div>
     <div class="lsl bk"><div class="bkin">
       <h1>Dig<br>your<br>records</h1>
-      <div class="foot"><span class="name"><svg viewBox="0 0 350 350" aria-hidden="true"><use href="#mark" style="--lo:1"/></svg>Crate Dig</span><a class="cr" href="/casey/all">Casey’s crate<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></div>
+      <div class="foot"><span class="name"><svg viewBox="0 0 350 350" aria-hidden="true"><use href="#mark" style="--lo:1"/></svg>Crate Dig</span></div>
     </div></div>
   </div>
   <div class="sign" id="sign">
@@ -140,8 +154,9 @@ h1{font-size:calc(var(--S)*.235);font-weight:700;line-height:.86;letter-spacing:
       <span class="msg" aria-live="polite"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8"/></svg><span></span></span>
     </form>
     <p class="oops" id="oops" aria-live="polite"></p>
-    <a class="y26" href="/2026">Make your top 10 of 2026<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+    <a class="cr" href="/casey/all">Casey’s crate<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
   </div>
+  <a class="stk" href="/2026" aria-label="Make your top 10 of 2026"><small>Make your</small><b>Top 10</b><span>of 2026</span></a>
 </main>
 <footer class="by"><a href="https://caseycavanagh.com">Made by Casey Cavanagh</a></footer>
 <script>
@@ -151,7 +166,7 @@ h1{font-size:calc(var(--S)*.235);font-weight:700;line-height:.86;letter-spacing:
   let turned=false;
   const turn=to=>{turned=to;pg.classList.toggle('turned',to);flip.style.transform='';flip.setAttribute('aria-label',to?'Turn the sleeve back over':'Turn the sleeve over')};
   // the ink fills, then the sleeve turns over quickly by itself, once, and the signup comes down
-  const first=()=>{pg.classList.add('first','shown');turn(true);setTimeout(()=>pg.classList.remove('first'),750)};
+  const first=()=>{pg.classList.add('first','shown');turn(true);setTimeout(()=>pg.classList.remove('first'),750);setTimeout(()=>pg.classList.add('stuck'),still?0:1300)};
   if(still){ink.style.setProperty('--p',1);first()}
   else{const t0=performance.now(),ez=t=>1-Math.pow(1-Math.min(1,Math.max(0,t)),3);
     const tick=now=>{const t=(now-t0)/1000;ink.style.setProperty('--p',ez((t-.3)/1.5).toFixed(3));if(t<2)requestAnimationFrame(tick);else first()};
