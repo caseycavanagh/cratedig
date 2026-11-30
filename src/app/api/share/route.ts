@@ -1,35 +1,38 @@
 import { kv } from "@/lib/kv";
 import { cleanQuery, code, slugOf } from "@/lib/short";
 
-// POST /api/share { by, q } → { slug }: a short link for a 2026 list (src/lib/short.ts). The maker (public/top10.html) asks when Copy link
-// or Share is pressed. The same browser gets the same link back, holding its latest list, as long as its name gives the same start;
+// POST /api/share { by, q, shared? } → { slug }: a short link for a 2026 list (src/lib/short.ts). The maker (public/top10.html) asks a moment
+// after the list changes (so its address bar can show the link) and again when Copy link or Share is pressed (shared: true). The same browser gets the same link back, holding its latest list, as long as its name gives the same start;
 // a new name, or a new browser, gets a new one: the name, else the name and the next free number; no name, a random code.
+// A link that was never copied or shared is let go when the name changes, so typing a name doesn't use up "c", "ca", "cas" …
 const ID = /^[a-z0-9]{8,40}$/;
 
 export async function POST(req: Request) {
   const run = kv();
   if (!run) return new Response("not set up", { status: 503 });
-  const body = (await req.json().catch(() => null)) as { by?: unknown; q?: unknown } | null;
+  const body = (await req.json().catch(() => null)) as { by?: unknown; q?: unknown; shared?: unknown } | null;
   const by = typeof body?.by === "string" ? body.by : "", q = typeof body?.q === "string" && body.q.length <= 3000 ? cleanQuery(body.q) : null;
   if (!ID.test(by) || !q) return new Response("bad list", { status: 400 });
-  const list = `?${q}`, base = slugOf(q.get("by") ?? "");
+  const list = `?${q}`, base = slugOf(q.get("by") ?? ""), shared = body?.shared === true;
   const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "unknown";
   try {
     const [n, mine] = (await run([["INCR", `list26:ip:${ip}`], ["EXPIRE", `list26:ip:${ip}`, 3600, "NX"], ["GET", `list26:b:${by}`]]).then((r) => [r[0], r[2]])) as [number, string | null];
     if (n > 120) return new Response("too many", { status: 429 });
-    let had: { slug?: string; base?: string } = {};
+    let had: { slug?: string; base?: string; shared?: boolean } = {};
     try { had = mine ? JSON.parse(mine) : {}; } catch {}
     if (had.slug && had.base === base) {
-      await run([["SET", `list26:s:${had.slug}`, list]]);
+      await run([["SET", `list26:s:${had.slug}`, list], ...(shared && !had.shared ? [["SET", `list26:b:${by}`, JSON.stringify({ ...had, shared: true })]] : [])]);
       return Response.json({ slug: had.slug });
     }
-    // the next free name: casey, casey-2, casey-3 … (SET NX, so two people pressing at once can't land on the same one)
+    if (had.slug && !had.shared) await run([["DEL", `list26:s:${had.slug}`]]);
+    // the next free name: casey, then casey-2, casey-3 … (SET NX, so two people pressing at once can't land on the same one)
     for (let tries = 0; tries < 8; tries++) {
       let slug = code();
-      if (base) { const [k] = (await run([["INCR", `list26:n:${base}`]])) as [number]; slug = k === 1 ? base : `${base}-${k}`; }
+      if (base && tries === 0) slug = base;
+      else if (base) { const [k] = (await run([["INCR", `list26:n:${base}`]])) as [number]; slug = `${base}-${k + 1}`; }
       const [ok] = (await run([["SET", `list26:s:${slug}`, list, "NX"]])) as [string | null];
       if (ok) {
-        await run([["SET", `list26:b:${by}`, JSON.stringify({ slug, base })]]);
+        await run([["SET", `list26:b:${by}`, JSON.stringify({ slug, base, shared })]]);
         return Response.json({ slug });
       }
     }

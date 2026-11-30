@@ -25,6 +25,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <script>(function(){var u=new URL(location.href),r=u.searchParams.get('r');if(r){u.searchParams.delete('r');u.hash='record/'+r;history.replaceState(null,'',u)}})()</script>
 <script>
+// a short link this browser made (/2026/<name>) opens the maker, where the list lives; everyone else sees the list
+(function(){var m=location.pathname.match(/^\/2026\/([a-z0-9-]+)$/);try{if(m&&m[1]!=='edit'&&localStorage.getItem('list26-mine')===m[1])location.replace('/2026')}catch(e){}})();
 // a list shared at /2026 wears the colors its maker picked (t=, and bg, fg, n for its own or its number one's): every color
 // token is drawn from its background and text, so the whole page follows. Night, the default, is the tokens as they are
 (function(){if(!/^\/2026(\/|$)/.test(location.pathname))return;document.documentElement.classList.add('y26');var q=new URLSearchParams(window.LISTQ||location.search),t=q.get('t')||'a',hx=function(v){return /^[0-9a-f]{6}$/i.test(v||'')?'#'+v:null};

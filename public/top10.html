@@ -409,7 +409,7 @@ async function sampleCover(){
 }
 const whose=()=>name.trim()?`My top 10 in ${YEAR} by ${name.trim()}`:`My top 10 in ${YEAR}`;
 const cover=r=>`<span class="cv">${r.thumb?`<img src="${esc(r.thumb)}" alt="" draggable="false"${r.fallback?` data-fallback="${esc(r.fallback)}"`:''}>`:''}</span>`;
-function save(){try{localStorage.setItem(KEY,JSON.stringify({name,slots:slots.map(r=>r?.src==='w'?null:r),look,from}))}catch{}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({name,slots:slots.map(r=>r?.src==='w'?null:r),look,from}))}catch{}barSoon()}
 // the link: the list in its address, gaps closed up, opened on the crate page, ranked
 function link(){const u=new URL(V.link(name,filled().filter(r=>r.src!=='w'),'/2026')),c=colors();
   if(look.t!=='a')u.searchParams.set('t',look.t);
@@ -688,16 +688,21 @@ function byId(){let by=localStorage.getItem('chart-by');if(!by){by=Array.from(cr
 // each copy or share counts the list toward the Crate Dig chart of 2026: its latest list is the one counted
 function count(){try{const by=byId(),picks=filled().filter(r=>r.src!=='w').map(r=>({artist:r.artist,title:r.title}));
   if(picks.length)fetch('/api/picks',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({by,picks}),keepalive:true}).catch(()=>{})}catch{}}
-// the short link (cratedig.me/2026/casey, then casey-2 …): asked for as a finger lands on Copy link or Share, so it's usually back by the click;
+// the short link (cratedig.me/2026/casey, then casey-2 …): asked for a moment after the list or name changes, so the address bar shows it
+// (copying the address shares the same list as Copy link), and again as a finger lands on Copy link or Share (shared: the name is kept for good);
 // if the server is slow or down, the long link goes out instead
 let shortP=null,shortFor='';
-function shortLink(){const long=link();if(shortP&&shortFor===long)return shortP;shortFor=long;
+function shortLink(shared=false){const long=link(),k=long+(shared?'!':'');if(shortP&&shortFor===k)return shortP;shortFor=k;
   let by='';try{by=byId()}catch{}
-  shortP=!by||!filled().length?Promise.resolve(long):fetch('/api/share',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({by,q:new URL(long).search})})
-    .then(r=>r.ok?r.json():null).then(d=>d?.slug?`${location.origin}/2026/${d.slug}`:long).catch(()=>long);
+  shortP=!by||!filled().length?Promise.resolve(long):fetch('/api/share',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({by,q:new URL(long).search,shared})})
+    .then(r=>r.ok?r.json():null).then(d=>{if(!d?.slug)return long;bar(d.slug);return `${location.origin}/2026/${d.slug}`}).catch(()=>long);
   return shortP}
-const linkNow=()=>Promise.race([shortLink(),new Promise(r=>setTimeout(()=>r(link()),1500))]);
-one.addEventListener('pointerdown',e=>{if(e.target.closest('[data-k=copy],[data-k=share]'))shortLink()});
+// the address bar: /2026/<name> while there's a list, /2026 when there isn't. This browser remembers its name, so opening the link here comes back to the maker
+function bar(slug){try{if(slug)localStorage.setItem('list26-mine',slug);else localStorage.removeItem('list26-mine')}catch{}
+  const path=slug?'/2026/'+slug:'/2026';if(location.pathname!==path)history.replaceState(history.state,'',path)}
+var barT=0;function barSoon(){clearTimeout(barT);barT=setTimeout(()=>{if(filled().length)shortLink();else bar('')},1200)}
+const linkNow=()=>Promise.race([shortLink(true),new Promise(r=>setTimeout(()=>r(link()),1500))]);
+one.addEventListener('pointerdown',e=>{if(e.target.closest('[data-k=copy],[data-k=share]'))shortLink(true)});
 // Safari only lets the clipboard be written during the tap, so the link goes in as a promise there
 async function copied(){count();const p=linkNow();
   try{if(window.ClipboardItem&&navigator.clipboard?.write)await navigator.clipboard.write([new ClipboardItem({'text/plain':p.then(u=>new Blob([u],{type:'text/plain'}))})]);else await navigator.clipboard.writeText(await p)}
@@ -736,13 +741,15 @@ requestAnimationFrame(fit);document.fonts?.ready.then(fit);
     if(Array.isArray(s.slots))slots=Array.from({length:TEN},(_,i)=>s.slots[i]||null);else list=(s.list||[]).slice(0,TEN); // lists saved before gaps
     from=s.from||'';
     if(s.look&&(SC[s.look.t]||HEX.test((s.look.bg||'').slice(1))))look=s.look}}catch{}
-  let was=null;
+  let was=null,edited=false;
   if(list){slots=Array.from({length:TEN},(_,i)=>list[i]||null);
     // opened from Edit on a shared list: it becomes this device's list, and the one that was here comes back with Undo
-    if(location.pathname!=='/2026'){try{was=localStorage.getItem(KEY)}catch{}save();history.replaceState(null,'','/2026');
+    if(location.pathname!=='/2026'){edited=true;try{was=localStorage.getItem(KEY)}catch{}save();history.replaceState(null,'','/2026');
       try{const w=JSON.parse(was||'null');if(!w?.slots?.some(Boolean)&&!w?.list?.length)was=null}catch{was=null}}}
   if(look.t==='h'){const one=filled()[0];hFor=one?key(one):''}
   at=-1;paint();drawName();draw();
+  // the address bar shows this list's short link from the start (it was kept up to date as the list changed)
+  if(filled().length){let m='';try{m=localStorage.getItem('list26-mine')||''}catch{}if(m&&!edited)bar(m);else barSoon()}
   if(was)tell('Your other list was replaced',()=>{try{localStorage.setItem(KEY,was)}catch{}location.reload()});
 })();
 </script>
