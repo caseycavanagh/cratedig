@@ -1168,6 +1168,7 @@ body.fon .rk{padding-top:calc(env(safe-area-inset-top) + 72px + 44px)}
 .y26 .logo{display:none}
 .y26 .rk{padding-top:calc(env(safe-area-inset-top) + 96px)}
 .y26:not(:has(.open:not([hidden]))) .dock{display:none} /* the list's only bar is Make your own; an open record keeps its own */
+.y26:not(:has(.open:not([hidden]))) .find::before{height:calc(env(safe-area-inset-top) + 20px);background:linear-gradient(var(--bg) env(safe-area-inset-top),color-mix(in srgb,var(--bg) 0%,transparent));-webkit-backdrop-filter:none;backdrop-filter:none;-webkit-mask:none;mask:none} /* a shared top 10 has nothing pinned at the top (its header scrolls away), so the fade only covers the status bar and eases off just under it */
 .lerr{position:fixed;inset:0;z-index:var(--z-about);background:var(--bg);color:var(--fg);display:grid;place-content:center;justify-items:center;gap:18px;padding:24px;text-align:center;font-size:var(--fs-4)}
 .lerr p{margin:0}
 .lerr a{font-size:var(--fs-3);color:var(--m)}
