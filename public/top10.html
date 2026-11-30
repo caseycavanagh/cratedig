@@ -315,6 +315,7 @@ body.colors .note{opacity:0;visibility:hidden;transition:opacity .12s,visibility
   .dock,.note{--H:58px;--db:calc(env(safe-area-inset-bottom) + 24px)}
   /* searching: room below so even number 10 can rise to the top, and the header steps aside too */
   body.searching .t{padding-bottom:100vh}
+  .hdr{left:calc(max(16px,env(safe-area-inset-left)) - 10px)} /* the mark's left edge lines up with the title, as on a shared list */
   body.searching .hdr{opacity:0;visibility:hidden;transition:opacity .15s,visibility 0s .15s}
   .side{position:static;gap:6px 20px;margin-bottom:16px}
   h1{font-size:var(--fs-5)}
