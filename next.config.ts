@@ -25,10 +25,14 @@ const nextConfig: NextConfig = {
   },
   // links to Casey's crate from when it lived at "/" or "/casey" (a shared record ?r=, ?edit, ?dv, ?hints, a visitor list) go to the whole crate,
   // query and all. Old /#record/<slug> and /casey#record/<slug> links never reach the server: public/soon.html and public/crates.html forward those.
+  // cratedig.me is the address since 2026-11-30; the old vercel.app one sends every path and query there, so links already shared keep working
   async redirects() {
-    return ["/", "/casey"].flatMap((source) =>
-      ["r", "edit", "dv", "hints", "d", "m", "c"].map((key) => ({ source, has: [{ type: "query" as const, key }], destination: "/casey/all", permanent: false })),
-    );
+    return [
+      { source: "/:path*", has: [{ type: "host" as const, value: "cratedig-demo.vercel.app" }], destination: "https://cratedig.me/:path*", permanent: true },
+      ...["/", "/casey"].flatMap((source) =>
+        ["r", "edit", "dv", "hints", "d", "m", "c"].map((key) => ({ source, has: [{ type: "query" as const, key }], destination: "/casey/all", permanent: false })),
+      ),
+    ];
   },
   // the self-hosted fonts never change under the same name, so browsers can keep them for a year
   async headers() {
