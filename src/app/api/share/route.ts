@@ -1,5 +1,6 @@
 import { kv } from "@/lib/kv";
-import { cleanQuery, code, slugOf } from "@/lib/short";
+import { cleanQuery, code, countKey, listKey, readList, readMine, sealMine, slugOf } from "@/lib/short";
+import { ipKey, locked, seal } from "@/lib/lock";
 import { DAYS, today } from "@/lib/stats";
 
 // POST /api/share { by, q, shared? } → { slug }: a short link for a 2026 list (src/lib/short.ts). The maker (public/top10.html) asks a moment
@@ -17,24 +18,27 @@ export async function POST(req: Request) {
   const list = `?${q}`, base = slugOf(q.get("by") ?? ""), shared = body?.shared === true;
   const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "unknown";
   try {
-    const [n, mine] = (await run([["INCR", `list26:ip:${ip}`], ["EXPIRE", `list26:ip:${ip}`, 3600, "NX"], ["GET", `list26:b:${by}`]]).then((r) => [r[0], r[2]])) as [number, string | null];
+    const limit = ipKey("list26:ip", ip);
+    const [n, mine] = (await run([["INCR", limit], ["EXPIRE", limit, 3600, "NX"], ["GET", `list26:b:${by}`]]).then((r) => [r[0], r[2]])) as [number, string | null];
     if (n > 120) return new Response("too many", { status: 429 });
-    let had: { slug?: string; base?: string; shared?: boolean } = {};
-    try { had = mine ? JSON.parse(mine) : {}; } catch {}
+    const had = readMine(mine);
     if (had.slug && had.base === base) {
-      await run([["SET", `list26:s:${had.slug}`, list], ...(shared && !had.shared ? [["SET", `list26:b:${by}`, JSON.stringify({ ...had, shared: true })], ["HINCRBY", DAYS, today(), 1]] : [])]);
+      if (locked()) await readList(run, had.slug); // a link from before LIST_SECRET moves to its locked key first
+      await run([["SET", listKey(had.slug), seal(list)], ...(shared && !had.shared ? [["HINCRBY", DAYS, today(), 1]] : []), ...(mine !== null && (shared && !had.shared || !mine.startsWith("v1.")) ? [["SET", `list26:b:${by}`, sealMine({ ...had, shared: had.shared || shared })]] : [])]);
       return Response.json({ slug: had.slug });
     }
-    if (had.slug && !had.shared) await run([["DEL", `list26:s:${had.slug}`]]);
+    if (had.slug && !had.shared) await run([["DEL", listKey(had.slug)], ["DEL", `list26:s:${had.slug}`]]);
     // the next free name: casey, then casey-2, casey-3 … (SET NX, so two people pressing at once can't land on the same one)
     for (let tries = 0; tries < 8; tries++) {
       let slug = code();
       if (base && tries === 0) slug = base;
-      else if (base) { const [k] = (await run([["INCR", `list26:n:${base}`]])) as [number]; slug = `${base}-${k + 1}`; }
-      const [ok] = (await run([["SET", `list26:s:${slug}`, list, "NX"]])) as [string | null];
+      else if (base) { const [k] = (await run([["INCR", countKey(base)]])) as [number]; slug = `${base}-${k + 1}`; }
+      // free only if neither the locked key nor a plain one from before holds it
+      if (locked() && (await readList(run, slug))) continue;
+      const [ok] = (await run([["SET", listKey(slug), seal(list), "NX"]])) as [string | null];
       if (ok) {
         // a list shared for the first time counts toward that day on /stats (src/lib/stats.ts): a number, nothing else
-        await run([["SET", `list26:b:${by}`, JSON.stringify({ slug, base, shared })], ...(shared ? [["HINCRBY", DAYS, today(), 1]] : [])]);
+        await run([["SET", `list26:b:${by}`, sealMine({ slug, base, shared })], ...(shared ? [["HINCRBY", DAYS, today(), 1]] : [])]);
         return Response.json({ slug });
       }
     }

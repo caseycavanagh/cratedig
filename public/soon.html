@@ -119,6 +119,7 @@ h1{font-size:calc(var(--S)*.235);font-weight:700;line-height:.86;letter-spacing:
 .cr:active{opacity:.6}
 /* who made it: at the foot of the page, clear of the home indicator; the page keeps 50px free for it so the signup never runs into it */
 .by{position:absolute;left:0;right:0;bottom:max(20px,env(safe-area-inset-bottom));display:flex;justify-content:center;pointer-events:none}
+.by{gap:8px;font-size:var(--fs-2);color:var(--t3)}
 .by a{pointer-events:auto;font-size:var(--fs-2);font-weight:500;color:var(--t2);white-space:nowrap;transition:color .2s}
 @media(hover:hover){.by a:hover{color:var(--fg)}}
 
@@ -158,7 +159,7 @@ h1{font-size:calc(var(--S)*.235);font-weight:700;line-height:.86;letter-spacing:
   </div>
   <a class="stk" href="/2026" aria-label="Make your top 10 of 2026"><small>Make your</small><b>Top 10</b><span>of 2026</span></a>
 </main>
-<footer class="by"><a href="https://caseycavanagh.com">Made by Casey Cavanagh</a></footer>
+<footer class="by"><a href="https://caseycavanagh.com">Made by Casey Cavanagh</a><span aria-hidden="true">·</span><a href="/privacy">Privacy</a></footer>
 <script>
 (()=>{
   const pg=document.getElementById('pg'),flip=document.getElementById('flip'),ink=document.getElementById('ink'),f=document.getElementById('f'),em=document.getElementById('em'),oops=document.getElementById('oops'),sign=document.getElementById('sign');
