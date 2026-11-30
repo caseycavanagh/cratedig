@@ -28,12 +28,15 @@
 // a list shared at /2026 wears the colors its maker picked (t=, and bg, fg, n for its own or its number one's): every color
 // token is drawn from its background and text, so the whole page follows. Night, the default, is the tokens as they are
 (function(){if(!/^\/2026\/?$/.test(location.pathname))return;document.documentElement.classList.add('y26');var q=new URLSearchParams(location.search),t=q.get('t')||'a',hx=function(v){return /^[0-9a-f]{6}$/i.test(v||'')?'#'+v:null};
-  var P={b:['#f2ede2','#1f1b16','#1f1b16'],c:['#1f33c7','#ffffff','#ffffff'],d:['#e2462c','#fff6ea','#fff6ea'],e:['#16382a','#f1e9d2','#d8b968'],f:['#ffd3e3','#3a0d28','#c2185b'],g:['#f1c232','#1c1708','#1c1708']};
+  var P={b:['#f2ede2','#1f1b16','#1f1b16'],c:['#1f33c7','#ffffff','#ffffff'],d:['#e2462c','#fff6ea','#fff6ea'],e:['#16382a','#f1e9d2','#d8b968'],f:['#ffc2d9','#3a0a24','#3a0a24'],g:['#f1c232','#1c1708','#1c1708'],i:['#f4d23c','#1a1606','#1a1606'],j:['#9fe3c4','#0b2a1c','#0b2a1c'],k:['#9cd0ff','#0a1d33','#0a1d33']};
   var c=P[t];if(t==='h'||t==='x'){var bg=hx(q.get('bg')),fg=hx(q.get('fg'));if(bg&&fg)c=[bg,fg,hx(q.get('n'))||fg]}
   if(!c)return;var bg=c[0],fg=c[1],m=function(p){return'color-mix(in srgb,'+fg+' '+p+'%,'+bg+')'},a=function(p){return'color-mix(in srgb,'+fg+' '+p+'%,transparent)'};
-  var v={'--bg':bg,'--fg':fg,'--on-fg':bg,'--t1':m(85),'--t2':m(68),'--m':m(60),'--t3':m(46),'--t4':m(38),'--line':a(14),'--line2':a(22),'--soft':m(9),'--sheet':m(7),'--hov':a(6),'--prs':a(8),'--sel':a(12),'--ring':a(26),'--rank-n':c[2],
+  // the second and muted text rise from 68% and 60% until they read at 4.5:1 on the page, as in top10.html (legible())
+  var L=function(h){var s=0,w=[.2126,.7152,.0722];for(var i=0;i<3;i++){var x=parseInt(h.slice(1+2*i,3+2*i),16)/255;s+=w[i]*(x<=.04045?x/12.92:Math.pow((x+.055)/1.055,2.4))}return s},
+    up=function(p){var B=L(bg);for(;p<100;p+=2){var h='#'+[0,1,2].map(function(i){var f=parseInt(fg.slice(1+2*i,3+2*i),16),b=parseInt(bg.slice(1+2*i,3+2*i),16);return ('0'+Math.round(f*p/100+b*(1-p/100)).toString(16)).slice(-2)}).join(''),l=L(h);if((Math.max(l,B)+.05)/(Math.min(l,B)+.05)>=4.5)break}return Math.min(p,100)};
+  var v={'--bg':bg,'--fg':fg,'--on-fg':bg,'--t1':m(85),'--t2':m(up(68)),'--m':m(up(60)),'--t3':m(46),'--t4':m(38),'--line':a(14),'--line2':a(22),'--soft':m(9),'--sheet':m(7),'--hov':a(6),'--prs':a(8),'--sel':a(12),'--ring':a(26),'--rank-n':c[2],
     '--glass':'color-mix(in srgb,'+m(9)+' 72%,transparent)'};
-  // a light page (Paper, Bubblegum, Mustard) gets softer shadows: the crate's are tuned for near-black and look grey on cream
+  // a light page (Paper, Bubblegum, Mustard, Lemon, Mint, Cloud) gets softer shadows: the crate's are tuned for near-black and look grey on cream
   var lum=function(h){h=h.slice(1);return(.2126*parseInt(h.slice(0,2),16)+.7152*parseInt(h.slice(2,4),16)+.0722*parseInt(h.slice(4,6),16))/255};
   if(lum(bg)>.6){v['--rest']='0 1px 2px #0002,0 18px 30px -16px #0003';v['--lift']='0 14px 28px -14px #0004,0 3px 8px -4px #0002';v['--float']='0 12px 32px #0002'}
   var st=document.createElement('style');st.textContent=':root:root{'+Object.keys(v).map(function(k){return k+':'+v[k]}).join(';')+'}html,body{background:'+bg+'}';document.head.append(st);
