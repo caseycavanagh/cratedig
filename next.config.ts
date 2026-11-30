@@ -17,6 +17,8 @@ const nextConfig: NextConfig = {
         // a top 10 of 2026 (Casey, 2026-11-23): /2026 with a list in its address is that list on the crate page, ranked (public/index.html reads
         // the path); bare, it's the maker (public/top10.html through src/app/top10)
         ...["d", "m", "c", "s"].map((key) => ({ source: "/2026", has: [{ type: "query" as const, key }], destination: "/top10/list" })),
+        // /2026/edit with a list in its address opens that list in the maker to change it (Edit on a shared list)
+        { source: "/2026/edit", destination: "/top10" },
         { source: "/2026", destination: "/top10" },
       ],
       afterFiles: [],

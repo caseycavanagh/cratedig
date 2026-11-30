@@ -716,9 +716,14 @@ requestAnimationFrame(fit);document.fonts?.ready.then(fit);
     if(Array.isArray(s.slots))slots=Array.from({length:TEN},(_,i)=>s.slots[i]||null);else list=(s.list||[]).slice(0,TEN); // lists saved before gaps
     from=s.from||'';
     if(s.look&&(SC[s.look.t]||HEX.test((s.look.bg||'').slice(1))))look=s.look}}catch{}
-  if(list)slots=Array.from({length:TEN},(_,i)=>list[i]||null);
+  let was=null;
+  if(list){slots=Array.from({length:TEN},(_,i)=>list[i]||null);
+    // opened from Edit on a shared list: it becomes this device's list, and the one that was here comes back with Undo
+    if(location.pathname!=='/2026'){try{was=localStorage.getItem(KEY)}catch{}save();history.replaceState(null,'','/2026');
+      try{const w=JSON.parse(was||'null');if(!w?.slots?.some(Boolean)&&!w?.list?.length)was=null}catch{was=null}}}
   if(look.t==='h'){const one=filled()[0];hFor=one?key(one):''}
   at=-1;paint();drawName();draw();
+  if(was)tell('Your other list was replaced',()=>{try{localStorage.setItem(KEY,was)}catch{}location.reload()});
 })();
 </script>
 </body>

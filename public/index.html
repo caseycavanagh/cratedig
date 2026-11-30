@@ -1157,7 +1157,11 @@ body.fon .rk{padding-top:calc(env(safe-area-inset-top) + 72px + 44px)}
 .rk-go{all:unset;box-sizing:border-box;cursor:pointer;height:44px;padding:0 22px;border-radius:var(--r-pill);background:var(--fg);color:var(--on-fg);display:inline-flex;align-items:center;font-size:var(--fs-3);font-weight:500;white-space:nowrap;transition:transform .5s var(--ease)}
 .rk-go:active{transform:scale(.97);transition-duration:.08s}
 .rk-go:focus-visible{outline:1px solid var(--ring);outline-offset:2px}
-.y26 .rk-own{margin-left:auto;height:36px;padding:0 16px;font-size:var(--fs-2);text-decoration:none}
+.y26 .rk-ed{margin-left:auto;margin-right:6px;height:36px;padding:0 12px;display:inline-flex;align-items:center;border-radius:var(--r-pill);font-size:var(--fs-2);font-weight:500;color:var(--fg);opacity:.7;text-decoration:none;white-space:nowrap;transition:opacity .2s}
+@media(hover:hover){.y26 .rk-ed:hover{opacity:1}}
+.y26 .rk-ed:active{opacity:.5}
+.y26 .rk-ed:focus-visible{outline:1px solid var(--ring);outline-offset:2px}
+.y26 .rk-own{height:36px;padding:0 16px;font-size:var(--fs-2);text-decoration:none}
 @media(hover:hover){.y26 .rk-own:hover{background:var(--t1)}}
 .y26 .logo{display:none}
 .y26 .rk{padding-top:calc(env(safe-area-inset-top) + 96px)}
@@ -1828,7 +1832,7 @@ html.phone .sx,html.phone body.searching .sx{display:none}
   <div class="vw" role="group" aria-label="View"><button type="button" data-v="rank" aria-pressed="false" hidden>Top 10</button><button type="button" data-v="crate" aria-pressed="true">Crate</button><button type="button" data-v="wall" aria-pressed="false">Grid</button><button type="button" data-v="table" aria-pressed="false">Table</button></div>
 </main>
 <section class="cv" id="cv" hidden tabindex="-1" aria-label="Every cover, laid out on a canvas. Drag or use the arrow keys to look around, pinch or use plus and minus to zoom"><div class="board" id="board"></div></section>
-<section class="rk" id="rk" hidden tabindex="-1" aria-label="The top 10"><header class="rk-h"><div class="rk-top"><a class="rk-home" href="/" aria-label="Crate Dig"><svg aria-hidden="true"><use href="#mark"/></svg></a><a class="rk-go rk-own" href="/2026">Make your own</a></div><h1 id="rkT"></h1><p class="rk-by" id="rkBy" hidden></p></header><ol></ol></section>
+<section class="rk" id="rk" hidden tabindex="-1" aria-label="The top 10"><header class="rk-h"><div class="rk-top"><a class="rk-home" href="/" aria-label="Crate Dig"><svg aria-hidden="true"><use href="#mark"/></svg></a><a class="rk-ed" id="rkEd" href="/2026/edit">Edit</a><a class="rk-go rk-own" href="/2026">Make your own</a></div><h1 id="rkT"></h1><p class="rk-by" id="rkBy" hidden></p></header><ol></ol></section>
 <section class="tbl" id="tbl" hidden tabindex="-1" aria-label="Every record, as a table"><table><thead></thead><tbody></tbody></table></section>
 <section class="wall" id="wall" hidden tabindex="-1" aria-label="Every cover"><div class="in"><div class="pills" id="pills" role="group" aria-label="Show"></div><div class="tiles" id="tiles"></div></div></section>
 <div class="hv" id="hv" aria-hidden="true"></div>
@@ -3972,6 +3976,8 @@ function edgeColor(src){return new Promise(res=>{const i=new Image();i.onload=()
 // The whole crate doesn't wait long for them; another crate needs them for its list, so it waits longer
 // a top 10 shared at /2026: its maker's name on top, "Make your own" at the end, and only search in the bar
 const Y26=document.documentElement.classList.contains('y26');
+// Edit opens this same list in the maker (/2026/edit keeps the address), from any device
+if(Y26){const e=document.getElementById('rkEd');if(e)e.href='/2026/edit'+location.search}
 const top26=n=>{n=(n||'').trim();return n?`My top 10 in 2026 by ${n}`:'My top 10 in 2026'};
 // the records in a shared address didn't come back (the lookup was busy or down): say so plainly, with a way to try again
 function loadFailed(){
