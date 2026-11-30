@@ -1,4 +1,5 @@
-import { spotifyAlbums } from "@/lib/spotify";
+import { spotifyAlbums, spotifyCritics } from "@/lib/spotify";
+import lists2026 from "../../public/vinyl/lists-2026.json";
 // A top 10 of 2026's colors, as its link carries them: t=<preset letter>, or t=h (from the number one's cover) / t=x (your own)
 // with bg, fg and maybe n (the numbers) as six hex digits. Keep the presets in step with SC in public/top10.html.
 export const PRESETS: Record<string, [name: string, bg: string, fg: string, n: string]> = {
@@ -79,4 +80,17 @@ export async function covers(q: URLSearchParams): Promise<(string | null)[]> {
   if (o) { const k = { d: [...urls.d], m: [...urls.m], a: [...urls.a], s: [...urls.s] } as Record<string, string[]>; for (const ch of o) { const u = k[ch]?.shift(); if (u !== undefined) order.push(u); } }
   else order.push(...urls.d, ...urls.m, ...urls.a, ...urls.s);
   return Promise.all(order.slice(0, 10).map((u) => (u ? dataURL(u) : null)));
+}
+
+// the blank maker's link picture (/og/2026 with no list): the year's records as the maker suggests them first, the critics' list (public/vinyl/lists-2026.json)
+// matched to Spotify, under the same cache key as /api/spotify?new=1, so it's usually one KV read. Without Spotify, or if it fails, no covers
+export async function yearCovers(): Promise<(string | null)[]> {
+  const list = lists2026.lists[0] as { id: string; asOf?: string; records: { artist: string; title: string }[] } | undefined;
+  if (!list) return [];
+  try {
+    const recs = await spotifyCritics(list.records, "2026", `sp:list2:2026:${list.id}:${list.asOf ?? ""}`);
+    return Promise.all(recs.slice(0, 10).map((r) => (r.thumb ? dataURL(r.thumb) : null)));
+  } catch {
+    return [];
+  }
 }
