@@ -70,8 +70,8 @@ h1{font-size:calc(var(--S)*.235);font-weight:700;line-height:.86;letter-spacing:
 .foot{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .name{display:flex;align-items:center;gap:clamp(8px,calc(var(--S)*.03),10px);font-size:clamp(var(--fs-2),calc(var(--S)*.05),var(--fs-4));font-weight:var(--w-name);letter-spacing:-.01em;white-space:nowrap}
 .name svg{flex:none;width:clamp(22px,calc(var(--S)*.083),28px);height:clamp(22px,calc(var(--S)*.083),28px);fill:currentColor}
-/* it only takes a tap while the back is up, and stays drawn until the sleeve is halfway round */
-.cr{display:inline-flex;align-items:center;gap:6px;font-size:clamp(var(--fs-1),calc(var(--S)*.045),var(--fs-3));font-weight:500;color:var(--t2);white-space:nowrap;transition:color .2s;-webkit-tap-highlight-color:transparent}
+/* it only takes a tap while the back is up, and stays drawn until the sleeve is halfway round; 12px of padding around it (taken back by the margin) makes it easy to hit */
+.cr{display:inline-flex;align-items:center;gap:6px;padding:12px;margin:-12px;font-size:clamp(var(--fs-1),calc(var(--S)*.045),var(--fs-3));font-weight:500;color:var(--t2);white-space:nowrap;transition:color .2s;-webkit-tap-highlight-color:transparent}
 .cr svg{flex:none;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;transition:translate .5s var(--ease)}
 @media(hover:hover){.cr:hover{color:var(--fg)}.cr:hover svg{translate:3px 0}}
 .cr:active{opacity:.6}
@@ -157,12 +157,20 @@ h1{font-size:calc(var(--S)*.235);font-weight:700;line-height:.86;letter-spacing:
     const tick=now=>{const t=(now-t0)/1000;ink.style.setProperty('--p',ez((t-.3)/1.5).toFixed(3));if(t<2)requestAnimationFrame(tick);else first()};
     requestAnimationFrame(tick)}
   // after that, a click or tap (not on the link) turns it back and forth; Enter or Space when it has focus
-  flip.addEventListener('click',e=>{if(e.target.closest('a')||!pg.classList.contains('shown'))return;turn(!turned)});
+  // a press that starts on a link follows the link, even when the sleeve leans under the pointer before it lets go
+  // (the click then lands on the sleeve, not the link, and used to turn it over)
+  let downOn=null;
+  // (hit testing on a sleeve that's still leaning is unreliable, so where the link is drawn counts too, not only what the pointer hit)
+  const linkAt=(x,y)=>turned?[...flip.querySelectorAll('a')].find(a=>{const b=a.getBoundingClientRect();return x>=b.left&&x<=b.right&&y>=b.top&&y<=b.bottom}):null;
+  flip.addEventListener('pointerdown',e=>{downOn=e.target.closest('a')||linkAt(e.clientX,e.clientY)});
+  flip.addEventListener('click',e=>{const a=downOn||e.target.closest('a')||(e.detail?linkAt(e.clientX,e.clientY):null);downOn=null;
+    if(a){if(!e.target.closest('a')){e.preventDefault();if(e.metaKey||e.ctrlKey||e.shiftKey)window.open(a.href,'_blank','noopener');else location.href=a.href}return}
+    if(!pg.classList.contains('shown'))return;turn(!turned)});
   flip.addEventListener('keydown',e=>{if(e.target!==flip||(e.key!=='Enter'&&e.key!==' '))return;e.preventDefault();turn(!turned)});
   flip.addEventListener('pointerup',e=>{if(e.pointerType!=='keyboard')setTimeout(()=>flip.blur(),0)});
   // with a mouse, the sleeve leans toward it a little, as it does while the crate loads
   if(!still&&matchMedia('(hover:hover) and (pointer:fine)').matches){
-    pg.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||pg.classList.contains('first'))return;const b=flip.getBoundingClientRect(),x=Math.max(-.5,Math.min(.5,(e.clientX-b.left)/b.width-.5)),y=Math.max(-.5,Math.min(.5,(e.clientY-b.top)/b.height-.5));
+    pg.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||e.buttons||pg.classList.contains('first'))return;const b=flip.getBoundingClientRect(),x=Math.max(-.5,Math.min(.5,(e.clientX-b.left)/b.width-.5)),y=Math.max(-.5,Math.min(.5,(e.clientY-b.top)/b.height-.5));
       flip.style.transform=`rotateX(${(-y*3).toFixed(2)}deg) rotateY(${((turned?180:0)+x*5).toFixed(2)}deg)`});
     pg.addEventListener('pointerleave',()=>flip.style.transform='');
   }
