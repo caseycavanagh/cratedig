@@ -682,13 +682,32 @@ function drawBar(){
 }
 nm.addEventListener('input',()=>{name=nm.value;drawName();save()});
 nm.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();nm.blur()}});
-async function copied(){try{await navigator.clipboard.writeText(link())}catch{prompt('Copy this link',link());return}morph('done');doneT=setTimeout(()=>morph('icons'),1600)}
+// the browser's own random id: one count per browser for the chart (/api/picks), and the same short link back when it shares again (/api/share)
+function byId(){let by=localStorage.getItem('chart-by');if(!by){by=Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>(b%36).toString(36)).join('');localStorage.setItem('chart-by',by)}return by}
+// each copy or share counts the list toward the Crate Dig chart of 2026: its latest list is the one counted
+function count(){try{const by=byId(),picks=filled().filter(r=>r.src!=='w').map(r=>({artist:r.artist,title:r.title}));
+  if(picks.length)fetch('/api/picks',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({by,picks}),keepalive:true}).catch(()=>{})}catch{}}
+// the short link (cratedig.me/2026/casey, then casey-2 …): asked for as a finger lands on Copy link or Share, so it's usually back by the click;
+// if the server is slow or down, the long link goes out instead
+let shortP=null,shortFor='';
+function shortLink(){const long=link();if(shortP&&shortFor===long)return shortP;shortFor=long;
+  let by='';try{by=byId()}catch{}
+  shortP=!by||!filled().length?Promise.resolve(long):fetch('/api/share',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({by,q:new URL(long).search})})
+    .then(r=>r.ok?r.json():null).then(d=>d?.slug?`${location.origin}/2026/${d.slug}`:long).catch(()=>long);
+  return shortP}
+const linkNow=()=>Promise.race([shortLink(),new Promise(r=>setTimeout(()=>r(link()),1500))]);
+one.addEventListener('pointerdown',e=>{if(e.target.closest('[data-k=copy],[data-k=share]'))shortLink()});
+// Safari only lets the clipboard be written during the tap, so the link goes in as a promise there
+async function copied(){count();const p=linkNow();
+  try{if(window.ClipboardItem&&navigator.clipboard?.write)await navigator.clipboard.write([new ClipboardItem({'text/plain':p.then(u=>new Blob([u],{type:'text/plain'}))})]);else await navigator.clipboard.writeText(await p)}
+  catch{try{await navigator.clipboard.writeText(await p)}catch{prompt('Copy this link',await p);return}}
+  morph('done');doneT=setTimeout(()=>morph('icons'),1600)}
 one.addEventListener('click',async e=>{
   const b=e.target.closest('[data-k]'),k=b?.dataset.k;
   if(k==='col'){morph('cols');cols.querySelector('.dot[aria-pressed=true]')?.focus({preventScroll:true});return}
   if(k==='close'){morph('icons');one.querySelector('[data-k=col]').focus({preventScroll:true});return}
   if(k==='copy'){copied();return}
-  if(k==='share'){if(navigator.share){try{await navigator.share({title:whose(),url:link()})}catch{}}else copied();return}
+  if(k==='share'){if(navigator.share){count();const url=await linkNow();try{await navigator.share({title:whose(),url})}catch{}}else copied();return}
   // a color dot; your own opens text and page pickers, starting from the colors on screen
   const d=e.target.closest('.dot');
   if(d){const t=d.dataset.t;if(t==='x'){openCust();return}if(t===look.t)return;look={t};hFor='';d.focus({preventScroll:true});paint();drawBar();save()}
@@ -716,9 +735,14 @@ requestAnimationFrame(fit);document.fonts?.ready.then(fit);
     if(Array.isArray(s.slots))slots=Array.from({length:TEN},(_,i)=>s.slots[i]||null);else list=(s.list||[]).slice(0,TEN); // lists saved before gaps
     from=s.from||'';
     if(s.look&&(SC[s.look.t]||HEX.test((s.look.bg||'').slice(1))))look=s.look}}catch{}
-  if(list)slots=Array.from({length:TEN},(_,i)=>list[i]||null);
+  let was=null;
+  if(list){slots=Array.from({length:TEN},(_,i)=>list[i]||null);
+    // opened from Edit on a shared list: it becomes this device's list, and the one that was here comes back with Undo
+    if(location.pathname!=='/2026'){try{was=localStorage.getItem(KEY)}catch{}save();history.replaceState(null,'','/2026');
+      try{const w=JSON.parse(was||'null');if(!w?.slots?.some(Boolean)&&!w?.list?.length)was=null}catch{was=null}}}
   if(look.t==='h'){const one=filled()[0];hFor=one?key(one):''}
   at=-1;paint();drawName();draw();
+  if(was)tell('Your other list was replaced',()=>{try{localStorage.setItem(KEY,was)}catch{}location.reload()});
 })();
 </script>
 </body>

@@ -27,7 +27,7 @@
 <script>
 // a list shared at /2026 wears the colors its maker picked (t=, and bg, fg, n for its own or its number one's): every color
 // token is drawn from its background and text, so the whole page follows. Night, the default, is the tokens as they are
-(function(){if(!/^\/2026\/?$/.test(location.pathname))return;document.documentElement.classList.add('y26');var q=new URLSearchParams(location.search),t=q.get('t')||'a',hx=function(v){return /^[0-9a-f]{6}$/i.test(v||'')?'#'+v:null};
+(function(){if(!/^\/2026(\/|$)/.test(location.pathname))return;document.documentElement.classList.add('y26');var q=new URLSearchParams(window.LISTQ||location.search),t=q.get('t')||'a',hx=function(v){return /^[0-9a-f]{6}$/i.test(v||'')?'#'+v:null};
   var P={b:['#f2ede2','#1f1b16','#1f1b16'],c:['#1f33c7','#ffffff','#ffffff'],d:['#e2462c','#fff6ea','#fff6ea'],e:['#16382a','#f1e9d2','#d8b968'],f:['#ffc2d9','#3a0a24','#3a0a24'],g:['#f1c232','#1c1708','#1c1708'],i:['#f4d23c','#1a1606','#1a1606'],j:['#9fe3c4','#0b2a1c','#0b2a1c'],k:['#9cd0ff','#0a1d33','#0a1d33']};
   var c=P[t];if(t==='h'||t==='x'){var bg=hx(q.get('bg')),fg=hx(q.get('fg'));if(bg&&fg)c=[bg,fg,hx(q.get('n'))||fg]}
   if(!c)return;var bg=c[0],fg=c[1],m=function(p){return'color-mix(in srgb,'+fg+' '+p+'%,'+bg+')'},a=function(p){return'color-mix(in srgb,'+fg+' '+p+'%,transparent)'};
@@ -1157,7 +1157,11 @@ body.fon .rk{padding-top:calc(env(safe-area-inset-top) + 72px + 44px)}
 .rk-go{all:unset;box-sizing:border-box;cursor:pointer;height:44px;padding:0 22px;border-radius:var(--r-pill);background:var(--fg);color:var(--on-fg);display:inline-flex;align-items:center;font-size:var(--fs-3);font-weight:500;white-space:nowrap;transition:transform .5s var(--ease)}
 .rk-go:active{transform:scale(.97);transition-duration:.08s}
 .rk-go:focus-visible{outline:1px solid var(--ring);outline-offset:2px}
-.y26 .rk-own{margin-left:auto;height:36px;padding:0 16px;font-size:var(--fs-2);text-decoration:none}
+.y26 .rk-ed{margin-left:auto;margin-right:6px;height:36px;padding:0 12px;display:inline-flex;align-items:center;border-radius:var(--r-pill);font-size:var(--fs-2);font-weight:500;color:var(--fg);opacity:.7;text-decoration:none;white-space:nowrap;transition:opacity .2s}
+@media(hover:hover){.y26 .rk-ed:hover{opacity:1}}
+.y26 .rk-ed:active{opacity:.5}
+.y26 .rk-ed:focus-visible{outline:1px solid var(--ring);outline-offset:2px}
+.y26 .rk-own{height:36px;padding:0 16px;font-size:var(--fs-2);text-decoration:none}
 @media(hover:hover){.y26 .rk-own:hover{background:var(--t1)}}
 .y26 .logo{display:none}
 .y26 .rk{padding-top:calc(env(safe-area-inset-top) + 96px)}
@@ -1828,7 +1832,7 @@ html.phone .sx,html.phone body.searching .sx{display:none}
   <div class="vw" role="group" aria-label="View"><button type="button" data-v="rank" aria-pressed="false" hidden>Top 10</button><button type="button" data-v="crate" aria-pressed="true">Crate</button><button type="button" data-v="wall" aria-pressed="false">Grid</button><button type="button" data-v="table" aria-pressed="false">Table</button></div>
 </main>
 <section class="cv" id="cv" hidden tabindex="-1" aria-label="Every cover, laid out on a canvas. Drag or use the arrow keys to look around, pinch or use plus and minus to zoom"><div class="board" id="board"></div></section>
-<section class="rk" id="rk" hidden tabindex="-1" aria-label="The top 10"><header class="rk-h"><div class="rk-top"><a class="rk-home" href="/" aria-label="Crate Dig"><svg aria-hidden="true"><use href="#mark"/></svg></a><a class="rk-go rk-own" href="/2026">Make your own</a></div><h1 id="rkT"></h1><p class="rk-by" id="rkBy" hidden></p></header><ol></ol></section>
+<section class="rk" id="rk" hidden tabindex="-1" aria-label="The top 10"><header class="rk-h"><div class="rk-top"><a class="rk-home" href="/" aria-label="Crate Dig"><svg aria-hidden="true"><use href="#mark"/></svg></a><a class="rk-ed" id="rkEd" href="/2026/edit">Edit</a><a class="rk-go rk-own" href="/2026">Make your own</a></div><h1 id="rkT"></h1><p class="rk-by" id="rkBy" hidden></p></header><ol></ol></section>
 <section class="tbl" id="tbl" hidden tabindex="-1" aria-label="Every record, as a table"><table><thead></thead><tbody></tbody></table></section>
 <section class="wall" id="wall" hidden tabindex="-1" aria-label="Every cover"><div class="in"><div class="pills" id="pills" role="group" aria-label="Show"></div><div class="tiles" id="tiles"></div></div></section>
 <div class="hv" id="hv" aria-hidden="true"></div>
@@ -3972,6 +3976,8 @@ function edgeColor(src){return new Promise(res=>{const i=new Image();i.onload=()
 // The whole crate doesn't wait long for them; another crate needs them for its list, so it waits longer
 // a top 10 shared at /2026: its maker's name on top, "Make your own" at the end, and only search in the bar
 const Y26=document.documentElement.classList.contains('y26');
+// Edit opens this same list in the maker (/2026/edit keeps the address), from any device
+if(Y26){const e=document.getElementById('rkEd');if(e)e.href='/2026/edit'+(window.LISTQ||location.search)}
 const top26=n=>{n=(n||'').trim();return n?`My top 10 in 2026 by ${n}`:'My top 10 in 2026'};
 // the records in a shared address didn't come back (the lookup was busy or down): say so plainly, with a way to try again
 function loadFailed(){
@@ -3980,11 +3986,11 @@ function loadFailed(){
   d.innerHTML=`<p>${Y26?'This top 10':'These records'} didn’t load.</p><button type="button" class="rk-go">Try again</button>${Y26?'<a href="/2026">Make your own</a>':''}`;
   d.querySelector('button').onclick=()=>location.reload();document.body.append(d);d.querySelector('button').focus({preventScroll:true});
 }
-const visiting=/[?&](d|m|c|s)=/.test(location.search),edits=visiting?null:fetch('/api/crate'+(signedHere?'?t='+Date.now():'')).then(r=>r.ok?r.json():null).catch(()=>null);
+const visiting=/[?&](d|m|c|s)=/.test(window.LISTQ||location.search),edits=visiting?null:fetch('/api/crate'+(signedHere?'?t='+Date.now():'')).then(r=>r.ok?r.json():null).catch(()=>null);
 const authQ=visiting?null:fetch('/api/auth').then(r=>r.ok?r.json():null).catch(()=>null);
 Promise.all([fetch('/vinyl/covers.json').then(r=>r.ok?r.json():{}).catch(()=>({})),(window.visitorCrate||Promise.resolve(null)).catch(()=>null),Promise.race([edits,new Promise(r=>setTimeout(r,CRATE==='all'?2500:10000))])]).then(async([m,v,ed])=>{
   if(v&&v.records.length){v.records.forEach((r,i)=>r.seq=i);DATED=false;RECORDS.splice(0,RECORDS.length,...v.records);
-    if(/[?&]top=1(&|$)/.test(location.search)||/^\/2026\/?$/.test(location.pathname))setRank(v.records.slice(0,10).map(r=>r.slug)); // a visitor's top ten (top=1, or a list shared at /2026) comes ranked, number one first
+    if(/[?&]top=1(&|$)/.test(window.LISTQ||location.search)||/^\/2026(\/|$)/.test(location.pathname))setRank(v.records.slice(0,10).map(r=>r.slug)); // a visitor's top ten (top=1, or a list shared at /2026) comes ranked, number one first
     crateBy=v.name||'';document.title=TITLE=Y26?top26(v.name):VisitorCrate.crateName(v.name);if(Y26){$('#rkT').textContent='My top 10 in 2026';const by=$('#rkBy'),n=(v.name||'').trim();by.textContent=n?'by '+n:'';by.hidden=!n}}
   else if(visiting){loadFailed();return} // a list that didn't load says so: never Casey's crate in its place
   else{

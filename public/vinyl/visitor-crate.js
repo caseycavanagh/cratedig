@@ -144,6 +144,6 @@
   window.VisitorCrate={MAX,search,pick,barcode,details,fromAddress,link,crateName,};
 
   // On the crate page: resolves to {name, records} when the address holds a crate, null for Casey's own
-  const p=new URLSearchParams(location.search);
+  const p=new URLSearchParams(window.LISTQ||location.search); // LISTQ: a short link's list (/2026/<name>), put in by the server
   window.visitorCrate=p.get('d')||p.get('m')||p.get('c')||p.get('s')?fromAddress(p).then(records=>({name:(p.get('by')||'').slice(0,40),records})):Promise.resolve(null);
 })();

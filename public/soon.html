@@ -105,6 +105,11 @@ h1{font-size:calc(var(--S)*.235);font-weight:700;line-height:.86;letter-spacing:
 .busy .btn{opacity:.6}
 .oops{margin-top:10px;color:var(--t2);font-size:var(--fs-3)}
 .oops:empty{display:none}
+/* the way into the 2026 maker (launch, 2026-12-01), under the signup, drawn like the way into Casey's crate */
+.y26{margin-top:22px;display:inline-flex;align-items:center;gap:6px;font-size:var(--fs-3);font-weight:500;color:var(--fg);white-space:nowrap;-webkit-tap-highlight-color:transparent;transition:opacity .2s}
+.y26 svg{flex:none;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;transition:translate .5s var(--ease)}
+@media(hover:hover){.y26:hover svg{translate:3px 0}}
+.y26:active{opacity:.6}
 /* who made it: at the foot of the page, clear of the home indicator; the page keeps 50px free for it so the signup never runs into it */
 .by{position:absolute;left:0;right:0;bottom:max(20px,env(safe-area-inset-bottom));display:flex;justify-content:center;pointer-events:none}
 .by a{pointer-events:auto;font-size:var(--fs-2);font-weight:500;color:var(--t2);white-space:nowrap;transition:color .2s}
@@ -135,6 +140,7 @@ h1{font-size:calc(var(--S)*.235);font-weight:700;line-height:.86;letter-spacing:
       <span class="msg" aria-live="polite"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8"/></svg><span></span></span>
     </form>
     <p class="oops" id="oops" aria-live="polite"></p>
+    <a class="y26" href="/2026">Make your top 10 of 2026<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
   </div>
 </main>
 <footer class="by"><a href="https://caseycavanagh.com">Made by Casey Cavanagh</a></footer>
