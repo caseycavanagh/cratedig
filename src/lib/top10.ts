@@ -8,8 +8,11 @@ export const PRESETS: Record<string, [name: string, bg: string, fg: string, n: s
   c: ["Cobalt", "#1f33c7", "#ffffff", "#ffffff"],
   d: ["Tomato", "#e2462c", "#fff6ea", "#fff6ea"],
   e: ["Forest", "#16382a", "#f1e9d2", "#d8b968"],
-  f: ["Bubblegum", "#ffd3e3", "#3a0d28", "#c2185b"],
+  f: ["Bubblegum", "#ffc2d9", "#3a0a24", "#3a0a24"],
   g: ["Mustard", "#f1c232", "#1c1708", "#1c1708"],
+  i: ["Lemon", "#f4d23c", "#1a1606", "#1a1606"],
+  j: ["Mint", "#9fe3c4", "#0b2a1c", "#0b2a1c"],
+  k: ["Cloud", "#9cd0ff", "#0a1d33", "#0a1d33"],
 };
 
 const HEX = /^[0-9a-f]{6}$/i;
