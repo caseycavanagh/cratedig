@@ -640,7 +640,7 @@ fd.addEventListener('click',async e=>{
   if(ten)cheer();
 });
 // ten in (Casey's pick B6, 2026-12-02): the page glides to the top, a light runs down the list one to ten, number one lifts for a beat,
-// then the bar stretches to lead with Share your list. Only when you fill the tenth place yourself; a list that comes back full, or a critic's list, goes straight to the full bar
+// then the bar stretches to lead with Share your list. When you fill the tenth place yourself, or a critic's list has found all ten; a list that comes back full goes straight to the full bar
 function cheer(){cheered=true;cheering=true;
   const go=()=>{cheering=false;if(shape==='icons')morph(home())};
   if(reduce){go();return}
@@ -675,7 +675,7 @@ note.firstElementChild.addEventListener('click',hush);
 note.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')clearTimeout(noteT)});
 note.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&note.classList.contains('on'))noteFor()});
 // Start over: the whole list goes, with Undo
-$('#rs').addEventListener('click',()=>{if(!filled().length)return;const was={slots:slots.slice(),from};fillSeq++;slots=Array(TEN).fill(null);from='';at=-1;draw();
+$('#rs').addEventListener('click',()=>{if(!filled().length)return;const was={slots:slots.slice(),from};fillSeq++;cheering=false;slots=Array(TEN).fill(null);from='';at=-1;draw();
   tell('Cleared your list',()=>{slots=was.slots;from=was.from;draw()})});
 
 // ---- Start from a list: a critic's ten fill the places at once (each found by name, so it opens like one you searched for), with Undo ----
@@ -706,9 +706,10 @@ async function findOne(c){
 async function fillFrom(id){
   const l=LISTS.find(l=>l.id===id);if(!l)return;
   const was={slots:slots.slice(),from,at},seq=++fillSeq;
+  cheering=true; // the bar waits for the ten to be found, then the roll call plays (Casey, 2026-12-02: prefills too)
   from=id;slots=Array.from({length:TEN},(_,i)=>{const c=l.records[i];return c?{src:'w',id:id+i,title:c.title,artist:c.artist}:null});
   at=-1;drawFrom();draw();
-  tell(`Filled from ${l.name}`,()=>{fillSeq++;slots=was.slots;from=was.from;at=was.at;drawFrom();draw()});
+  tell(`Filled from ${l.name}`,()=>{fillSeq++;cheering=false;slots=was.slots;from=was.from;at=was.at;drawFrom();draw()});
   // three at a time; each place takes its record when it's found, unless it was moved or taken out meanwhile
   const todo=slots.map((r,i)=>r&&{r,c:l.records[i]}).filter(Boolean);
   const work=async()=>{for(let x;(x=todo.shift());){const r=await findOne(x.c);if(seq!==fillSeq)return;
@@ -717,6 +718,9 @@ async function fillFrom(id){
     if(!r||slots.some(y=>y&&y!==x.r&&key(y)===key(r))){slots[i]=null;draw();continue}
     slots[i]=r;draw()}};
   await Promise.all([work(),work(),work()]);
+  // all ten found: the same roll call as filling the tenth by hand. Undone, cleared, or a place left empty: the bar just settles
+  if(seq!==fillSeq)return;
+  if(full()&&!cheered)cheer();else{cheering=false;if(shape==='icons'||shape==='nxt')morph(home())}
 }
 fromM.addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b){menuFrom(false);fillFrom(b.dataset.l)}});
 fetch('/vinyl/lists-'+YEAR+'.json').then(r=>r.ok?r.json():null).then(d=>{LISTS=(d?.lists||[]).filter(l=>l.id&&l.name&&l.records?.length);drawFrom()}).catch(()=>{});
