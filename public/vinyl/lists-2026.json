@@ -96,6 +96,140 @@
       ]
     },
     {
+      "id": "pitchfork",
+      "name": "Pitchfork",
+      "title": "Pitchfork’s 50 best albums of 2026",
+      "url": "https://pitchfork.com/story/best-albums-2026/",
+      "asOf": "2026-12-02",
+      "records": [
+        {
+          "rank": 1,
+          "artist": "Tinashe",
+          "title": "Popstar"
+        },
+        {
+          "rank": 2,
+          "artist": "underscores",
+          "title": "U"
+        },
+        {
+          "rank": 3,
+          "artist": "Cameron Winter",
+          "title": "Live at Carnegie Hall"
+        },
+        {
+          "rank": 4,
+          "artist": "Wendy Eisenberg",
+          "title": "Wendy Eisenberg"
+        },
+        {
+          "rank": 5,
+          "artist": "Aldous Harding",
+          "title": "Train on the Island"
+        },
+        {
+          "rank": 6,
+          "artist": "Slayyyter",
+          "title": "WOR$T GIRL IN AMERICA"
+        },
+        {
+          "rank": 7,
+          "artist": "Fine",
+          "title": "Jazz dreams"
+        },
+        {
+          "rank": 8,
+          "artist": "Nirosta Steel",
+          "title": "MY SKYSCRAPER"
+        },
+        {
+          "rank": 9,
+          "artist": "Sideshow",
+          "title": "TIGRAY FUNK"
+        },
+        {
+          "rank": 10,
+          "artist": "Ana Roxanne",
+          "title": "Poem 1"
+        },
+        {
+          "rank": 11,
+          "artist": "SML",
+          "title": "Spontaneous Music Live"
+        },
+        {
+          "rank": 12,
+          "artist": "Charli xcx",
+          "title": "Music, Fashion, Film"
+        },
+        {
+          "rank": 13,
+          "artist": "My New Band Believe",
+          "title": "My New Band Believe"
+        },
+        {
+          "rank": 14,
+          "artist": "@",
+          "title": "Autosmile"
+        },
+        {
+          "rank": 15,
+          "artist": "Kelela",
+          "title": "new avatar"
+        },
+        {
+          "rank": 16,
+          "artist": "L’Rain",
+          "title": "fata morgana"
+        },
+        {
+          "rank": 17,
+          "artist": "Olivia Rodrigo",
+          "title": "you seem pretty sad for a girl so in love"
+        },
+        {
+          "rank": 18,
+          "artist": "Rylo Rodriguez",
+          "title": "S.K.A.T.E."
+        },
+        {
+          "rank": 19,
+          "artist": "Atlas Sound",
+          "title": "Thanatos"
+        },
+        {
+          "rank": 20,
+          "artist": "Grace Ives",
+          "title": "Girlfriend"
+        },
+        {
+          "rank": 21,
+          "artist": "Djrum",
+          "title": "DJ-Kicks"
+        },
+        {
+          "rank": 22,
+          "artist": "Tara Clerkin Trio",
+          "title": "Somewhere Good"
+        },
+        {
+          "rank": 23,
+          "artist": "Phoebe Bridgers",
+          "title": "Lost Weekend"
+        },
+        {
+          "rank": 24,
+          "artist": "Picture",
+          "title": "Uuuuuuuu"
+        },
+        {
+          "rank": 25,
+          "artist": "Bill Orcutt",
+          "title": "Music in Continuous Motion"
+        }
+      ]
+    },
+    {
       "id": "paste",
       "name": "Paste",
       "title": "Paste’s 50 best albums of 2026",
