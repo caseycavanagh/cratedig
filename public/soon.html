@@ -106,12 +106,24 @@ h1{font-size:calc(var(--S)*.235);font-weight:700;line-height:.86;letter-spacing:
 .stk small{font-size:calc(var(--D)*.115);font-weight:600;opacity:.72}
 .stk b{font-size:calc(var(--D)*.235);font-weight:700;letter-spacing:-.04em;margin:.16em 0 .1em}
 .stk span{font-size:calc(var(--D)*.125);font-weight:600;letter-spacing:-.01em}
-.js .stk{opacity:0;scale:1.15;transition:opacity .2s ease-out,scale .45s var(--ease)}
-.js .stuck .stk{opacity:1;scale:1}
-.stuck .stk{animation:wig 7s ease-in-out .5s infinite}
+/* it slaps on (Casey's pick G, 2026-12-01): down from above the page, big and tilted, a hard stop with a small squash as its shadow tightens,
+   then one glint of light runs across it. Once it has landed (class landed, from the script) it only wiggles */
+.stk{transition:scale .2s var(--ease)}
+.stk::before{content:'';position:absolute;inset:0;border-radius:50%;pointer-events:none;opacity:0;background:linear-gradient(115deg,#fff0 38%,#fffe 50%,#fff0 62%) no-repeat;background-size:300% 100%}
+.js .stk{opacity:0}
+.js .stuck .stk{opacity:1;animation:slap .5s linear both}
+.js .stuck .stk::before{animation:glint .75s ease-in-out .5s both}
+.js .stuck.landed .stk{animation:wig 7s ease-in-out .5s infinite}
+@keyframes slap{
+  0%{opacity:0;transform:translate(22%,-26%) scale(1.9) rotate(-14deg);box-shadow:0 24px 30px #0000,0 46px 60px -10px #0006,inset 0 1px 0 #ffffff59,inset 0 -1px 0 #0000001f;animation-timing-function:cubic-bezier(.55,0,.9,.45)}
+  14%{opacity:1}
+  76%{transform:scale(1);box-shadow:0 1px 2px #0007,0 8px 18px -8px #000c,inset 0 1px 0 #ffffff59,inset 0 -1px 0 #0000001f;animation-timing-function:ease-out}
+  86%{transform:scale(.95)}
+  100%{opacity:1;transform:none}}
+@keyframes glint{0%{background-position:100% 0;opacity:1}100%{background-position:0% 0;opacity:1}}
 @keyframes wig{0%,84%,100%{rotate:-9deg}87%{rotate:-4deg}90%{rotate:-13deg}93%{rotate:-6deg}96%{rotate:-10deg}}
-@media(hover:hover){.stk:hover{animation:wig 1.2s ease-in-out -1s 1}}
-.js .stuck .stk:active,.stk:active{scale:.96;transition-duration:.08s}
+@media(hover:hover){.js .stuck.landed .stk:hover{animation:wig 1.2s ease-in-out -1s 1}}
+.stk:active{scale:.96;transition-duration:.08s}
 /* the way into Casey's crate, under the signup (Casey, 2026-11-30: moved off the sleeve, into the place the 2026 link had) */
 .cr{margin-top:14px;display:inline-flex;align-items:center;gap:6px;padding:8px 12px;margin-bottom:-8px;font-size:var(--fs-3);font-weight:500;color:var(--t2);white-space:nowrap;transition:color .2s;-webkit-tap-highlight-color:transparent}
 .cr svg{flex:none;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;transition:translate .5s var(--ease)}
@@ -132,7 +144,7 @@ h1{font-size:calc(var(--S)*.235);font-weight:700;line-height:.86;letter-spacing:
   .stk{--D:70px}
   .pg{--S:max(200px,min(520px,calc(100vw - 40px),calc(100svh - 290px - 66px)));padding-top:calc(max(20px,env(safe-area-inset-top)) + 66px)}
 }
-@media(prefers-reduced-motion:reduce){.stk,.stuck .stk,.stk:hover{animation:none}}
+@media(prefers-reduced-motion:reduce){.js .stuck .stk,.js .stuck .stk::before,.js .stuck.landed .stk,.js .stuck.landed .stk:hover{animation:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -168,6 +180,8 @@ h1{font-size:calc(var(--S)*.235);font-weight:700;line-height:.86;letter-spacing:
   const turn=to=>{turned=to;pg.classList.toggle('turned',to);flip.style.transform='';flip.setAttribute('aria-label',to?'Turn the sleeve back over':'Turn the sleeve over')};
   // the ink fills, then the sleeve turns over quickly by itself, once, and the signup comes down
   const first=()=>{pg.classList.add('first','shown');turn(true);setTimeout(()=>pg.classList.remove('first'),750);setTimeout(()=>pg.classList.add('stuck'),still?0:1300)};
+  // once the sticker has slapped on, it only wiggles (so a hover's wiggle ending doesn't slap it on again)
+  document.querySelector('.stk').addEventListener('animationend',e=>{if(e.animationName==='slap')pg.classList.add('landed')});
   if(still){ink.style.setProperty('--p',1);first()}
   else{const t0=performance.now(),ez=t=>1-Math.pow(1-Math.min(1,Math.max(0,t)),3);
     const tick=now=>{const t=(now-t0)/1000;ink.style.setProperty('--p',ez((t-.3)/1.5).toFixed(3));if(t<2)requestAnimationFrame(tick);else first()};
