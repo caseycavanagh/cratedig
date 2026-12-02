@@ -18,15 +18,18 @@ export async function POST(req: Request) {
   const list = `?${q}`, base = slugOf(q.get("by") ?? ""), shared = body?.shared === true;
   const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "unknown";
   try {
-    const limit = ipKey("list26:ip", ip);
-    const [n, mine] = (await run([["INCR", limit], ["EXPIRE", limit, 3600, "NX"], ["GET", `list26:b:${by}`]]).then((r) => [r[0], r[2]])) as [number, string | null];
-    if (n > 120) return new Response("too many", { status: 429 });
+    const [mine] = (await run([["GET", `list26:b:${by}`]])) as [string | null];
     const had = readMine(mine);
     if (had.slug && had.base === base) {
       if (locked()) await readList(run, had.slug); // a link from before LIST_SECRET moves to its locked key first
       await run([["SET", listKey(had.slug), seal(list)], ...(shared && !had.shared ? [["HINCRBY", DAYS, today(), 1]] : []), ...(mine !== null && (shared && !had.shared || !mine.startsWith("v1.")) ? [["SET", `list26:b:${by}`, sealMine({ ...had, shared: had.shared || shared })]] : [])]);
       return Response.json({ slug: had.slug });
     }
+    // only a new name counts toward the limit: the maker asks after every change to the list, and keeping your own link up to date
+    // never takes a name from anyone (it counted before 2026-12-02, and an hour of editing ran out, so the top right link never came)
+    const limit = ipKey("list26:ip", ip);
+    const [n] = (await run([["INCR", limit], ["EXPIRE", limit, 3600, "NX"]])) as [number];
+    if (n > 120) return new Response("too many", { status: 429 });
     if (had.slug && !had.shared) await run([["DEL", listKey(had.slug)], ["DEL", `list26:s:${had.slug}`]]);
     // the next free name: casey, then casey-2, casey-3 … (SET NX, so two people pressing at once can't land on the same one)
     for (let tries = 0; tries < 8; tries++) {
