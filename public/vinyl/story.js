@@ -29,8 +29,8 @@ function foot(x,c,o,y){mark(x,P,y,46,c.fg);x.fillStyle=c.fg;x.font=`700 34px ${F
   const left=P+46+14+x.measureText('Crate Dig').width+40;if(o.url){x.fillStyle=c.mu;x.font=`500 30px ${FONT}`;x.textAlign='right';x.fillText(fit(x,o.url,W-P-left),W-P,y+24);x.textAlign='left'}x.textBaseline='alphabetic'}
 
 const CARDS={
-  // A, the list: number, cover, album and artist for each, spread down the whole card (Casey, 2026-12-02: space it out)
-  list(x,c,o){head(x,c,o,230);const y0=520,step=116,s=100;o.recs.forEach((r,i)=>{const y=y0+i*step;
+  // A, the list: number, cover, album and artist for each, spread down the card with the same gap above it (under the byline) as below it (over the foot)
+  list(x,c,o){head(x,c,o,230);const y0=486,step=116,s=100;o.recs.forEach((r,i)=>{const y=y0+i*step;
     x.fillStyle=c.n;x.font=`600 48px ${FONT}`;x.textAlign='right';x.fillText(String(i+1),P+66,y+s/2+17);x.textAlign='left';
     cover(x,o.ims[i],P+92,y,s,c.soft);const tx=P+92+s+30,tw=W-P-tx;
     x.fillStyle=c.fg;x.font=`600 40px ${FONT}`;x.fillText(fit(x,r.title,tw),tx,y+44);x.fillStyle=c.mu;x.font=`500 32px ${FONT}`;x.fillText(fit(x,r.artist,tw),tx,y+88)});
