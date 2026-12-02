@@ -4,7 +4,8 @@
 // share sheet (navigator.share with files); a browser that can't share pictures saves it instead. The picture is drawn as the view opens, because
 // Safari only opens the share sheet straight after a tap: nothing is fetched once Share is pressed.
 // Covers load with crossOrigin (Spotify and Apple send CORS headers); one that can't be read is a soft square. Crate Dig sits bottom left.
-// Story.open({recs, name, colors:{bg,fg,n}, link:()=>Promise<url>, onShare(), onClose()}), Story.close(), Story.draw(o) → Promise<[Blob]>
+// Story.open({recs, name, colors:{bg,fg,n}, link:()=>Promise<url>, onShare(), onClose(), playlist?:{icon, go(button)}})
+// playlist: the maker's Spotify playlist (src/lib/playlist.ts), a round button beside Copy link; the maker does the work and marks the button .busy meanwhile, Story.close(), Story.draw(o) → Promise<[Blob]>
 (function(){
 'use strict';
 const W=1080,H=1920,P=96;
@@ -76,6 +77,10 @@ const CSS=`
 .sv-cp,.sv-dl{all:unset;box-sizing:border-box;cursor:pointer;width:46px;height:46px;border-radius:50%;border:1px solid var(--line2);display:grid;place-items:center;color:var(--fg);transition:transform .35s var(--ease),background-color .2s}
 .sv-dl[hidden]{display:none}
 .sv-cp:active,.sv-dl:active{transform:scale(.92)}
+.sv-sp svg{fill:currentColor;stroke:none}
+.sv-sp .spin{display:none;width:20px;height:20px;fill:none;stroke-width:2;animation:sv-turn .8s linear infinite}.sv-sp .spin circle{stroke:color-mix(in srgb,var(--fg) 20%,transparent)}.sv-sp .spin path{stroke:var(--fg);stroke-linecap:round}
+.sv-sp.busy .mk{display:none}.sv-sp.busy .spin{display:block}
+@keyframes sv-turn{to{rotate:360deg}}
 @media(hover:hover){.sv-cp:hover,.sv-dl:hover{background:var(--hov)}.sv-go:hover{transform:scale(1.02)}}
 @media(max-width:1040px){.sv-g{flex-direction:column;gap:32px}.sv-i{width:var(--cw);transform:translateY(-30%) scale(.96)}}
 @media(max-width:700px){
@@ -107,9 +112,10 @@ function open(o){
   <div class="sv-pg"><div class="sv-g">
     <div class="sv-st"><canvas width="${W}" height="${H}" role="img" aria-label="Your top 10 as a picture"></canvas><div class="sv-lt"></div></div>
     <div class="sv-i"><h2 id="svT">My 2026 top 10</h2>${o.name?`<p class="sv-by">by ${escH(o.name)}</p>`:''}
-      <div class="sv-row"><button type="button" class="sv-go" aria-disabled="true"></button><button type="button" class="sv-dl" aria-label="Download image" hidden>${svg('dl')}</button><button type="button" class="sv-cp" aria-label="Copy link">${svg('link')}</button></div></div>
+      <div class="sv-row"><button type="button" class="sv-go" aria-disabled="true"></button><button type="button" class="sv-dl" aria-label="Download image" hidden>${svg('dl')}</button><button type="button" class="sv-cp" aria-label="Copy link">${svg('link')}</button>${o.playlist?`<button type="button" class="sv-cp sv-sp" aria-label="Spotify playlist">${o.playlist.icon}<svg class="spin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 8 8"/></svg></button>`:''}</div></div>
   </div></div>`;
   document.body.appendChild(v);
+  const sp=v.querySelector('.sv-sp');if(sp)sp.addEventListener('click',()=>o.playlist.go(sp));
   const stage=v.querySelector('.sv-st'),cv=v.querySelector('canvas'),go=v.querySelector('.sv-go'),cp=v.querySelector('.sv-cp'),dl=v.querySelector('.sv-dl');
   st={v,o,files:canFiles(),blob:null,lx:22,ly:14,tx:22,ty:14,vx:0,vy:0,raf:0};
   // the card's size: on a phone as tall as leaves the name and Share above the bar; on a laptop as tall as the screen allows beside them
