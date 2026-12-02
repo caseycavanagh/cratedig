@@ -852,7 +852,7 @@ hl.addEventListener('pointerdown',()=>shortLink(true));
 hl.addEventListener('click',()=>copied(hl));
 // Share opens the story card the way the crate opens a record; the bar is only its × meanwhile
 function openShare(recs){shortLink(true);document.body.classList.add('sharing');
-  Story.open({recs,name:name.trim(),colors:colors(),link:linkNow,onShare:count,playlist:plTry?full():plOK&&full()&&spIds().length?{icon:SPM,go:playlistGo}:null,
+  Story.open({recs,name:name.trim(),colors:colors(),link:linkNow,onShare:count,playlist:(plTry?full():plOK&&full()&&spIds().length)?{icon:SPM,go:playlistGo}:null,
     onClose:()=>{document.body.classList.remove('sharing');morph('icons');one.querySelector('[data-k=share]').focus({preventScroll:true})}});
   morph('shr')}
 one.addEventListener('click',async e=>{
