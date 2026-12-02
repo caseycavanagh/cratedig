@@ -180,6 +180,19 @@ h1{font-size:var(--fs-6);font-weight:500;letter-spacing:-.02em;line-height:1.1;t
 /* under the list, so the places never move when it comes and goes */
 .from{position:relative;display:grid;justify-items:start;margin-top:28px}
 .from[hidden]{display:grid!important;visibility:hidden} /* it keeps its room, so the list never moves when it goes */
+/* the card under number ten once all ten are real records (Casey's pick C, 2026-12-02): it takes Start from a list's room.
+   Heading and line are slots the "you did it" moment can fill; the rows under them are actions, the Spotify playlist first */
+body.full .from{display:none!important}
+.fin{margin-top:28px}
+.fin .fc{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;flex-wrap:wrap;padding:20px;border-radius:var(--r-panel);background:var(--sheet)}
+.fin h2{margin:0;font-size:var(--fs-4);font-weight:500;line-height:1.3;color:var(--fg)}
+.fin .fh p{margin:2px 0 0;font-size:var(--fs-2);color:var(--t2)}
+.fin .fa{display:flex;gap:10px;flex-wrap:wrap}
+.fin .btn .mk{width:20px;height:20px;fill:currentColor;stroke:none}
+.fin .btn .spin{display:none;width:18px;height:18px;stroke-width:2;animation:turn .8s linear infinite}
+.fin .btn .spin circle{stroke:color-mix(in srgb,var(--on-fg) 25%,transparent)}.fin .btn .spin path{stroke:var(--on-fg)}
+.fin .btn.busy .mk{display:none}.fin .btn.busy .spin{display:block}
+@media(min-width:901px){.fin{margin-top:20px}} /* unlike Start from a list it takes its room: it comes only with the tenth record, and hanging it would run into the footer */
 /* one pill that opens a menu of the lists: the crate's menu (index.html .tsm), rising above the pill so the bar never covers it */
 /* a ghost: just the words and the chevron, the same size and color as Start over */
 .gh{height:32px;gap:4px}
@@ -416,6 +429,7 @@ try{const q=new URLSearchParams(location.search),v=JSON.parse(localStorage.getIt
     <ul class="found" id="found" aria-live="polite"></ul>
   </div>
   <div class="from" id="from" hidden><button class="gh lk" type="button" id="fromB" aria-haspopup="menu" aria-expanded="false" aria-controls="fromM">Start from a list<svg class="wc" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="tsm" id="fromM" role="menu" aria-labelledby="fromB" hidden></div></div>
+  <section class="fin" id="fin" aria-labelledby="finH" hidden><div class="fc"><div class="fh"><h2 id="finH">All ten, in order</h2><p>Every song, number one first</p></div><div class="fa"><button type="button" class="btn" id="plB"></button></div></div></section>
 </main>
 <footer class="ft"><a href="https://caseycavanagh.com">Made by Casey Cavanagh</a><span aria-hidden="true">·</span><a href="/privacy">Privacy</a></footer>
 </div>
@@ -508,7 +522,7 @@ function draw(focus){
   const nq=$('#q');if(nq){nq.value=had;if(focus||was)nq.focus({preventScroll:!focus})}
   showFound();
   document.body.classList.toggle('none',!filled().length);document.body.classList.toggle('searching',at>=0);if(at<0)unroom();
-  drawBar();save();sampleCover();drawFrom();
+  drawBar();save();sampleCover();drawFrom();drawFin();
 }
 // a pressing without its own cover borrows the album's; with neither, the square stays blank
 document.addEventListener('error',e=>{const i=e.target;if(i.dataset?.fallback){i.src=i.dataset.fallback;delete i.dataset.fallback}else if(i.tagName==='IMG')i.style.visibility='hidden'},true);
@@ -636,6 +650,32 @@ note.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&note.classL
 // Start over: the whole list goes, with Undo
 $('#rs').addEventListener('click',()=>{if(!filled().length)return;const was={slots:slots.slice(),from};fillSeq++;slots=Array(TEN).fill(null);from='';at=-1;draw();
   tell('Cleared your list',()=>{slots=was.slots;from=was.from;draw()})});
+
+// ---- a Spotify playlist of the ten: every song, number one's album first (src/lib/playlist.ts). One Crate Dig account makes it, so nobody signs in.
+// It's offered once all ten places hold real records, in the card under the list and in the Share view, and only while /api/playlist says it's ready.
+// The tap opens a tab at once (a tab opened after the wait would be blocked), says the playlist is on its way there, then goes to it.
+const SPM='<svg class="mk" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>';
+const SPIN='<svg class="spin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none"/><path d="M12 4a8 8 0 0 1 8 8" fill="none" stroke-linecap="round"/></svg>';
+const fin=$('#fin'),plB=$('#plB');let plOK=false;const plMade={};
+const spIds=()=>filled().map(r=>r.spotify||(r.src==='s'?r.id:'')).filter(Boolean);
+const full=()=>filled().length===TEN&&!slots.some(r=>r.src==='w');
+function drawFin(){const on=plOK&&full()&&spIds().length>0;fin.hidden=!on;document.body.classList.toggle('full',on);
+  if(!plB.classList.contains('busy'))plB.innerHTML=`${SPM}${SPIN}<span>${plMade[spIds().join()]?'Open in Spotify':'Make a playlist'}</span>`}
+fetch('/api/playlist').then(r=>r.ok?r.json():null).then(d=>{plOK=!!d?.ready;drawFin()}).catch(()=>{});
+async function playlistGo(b){
+  if(b.classList.contains('busy'))return;
+  const ids=spIds(),k=ids.join();if(!ids.length)return;
+  const w=window.open('','_blank');
+  if(plMade[k]){if(w)w.location.href=plMade[k];else location.href=plMade[k];return}
+  if(w){try{w.opener=null;w.document.title='Your playlist';w.document.body.style.cssText='margin:0;height:100vh;display:grid;place-items:center;background:#121212;color:#fff;font:17px system-ui,sans-serif';w.document.body.textContent='Making your playlist…'}catch{}}
+  b.classList.add('busy');b.setAttribute('aria-busy','true');const t=b.querySelector('span');if(t)t.textContent='Making your playlist';
+  let url='';
+  try{const r=await fetch('/api/playlist',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ids,year:YEAR})});if(r.ok)url=(await r.json()).url||''}catch{}
+  b.classList.remove('busy');b.removeAttribute('aria-busy');
+  if(url){plMade[k]=url;if(w)w.location.href=url;else location.href=url}
+  else{w?.close();tell('Spotify didn’t answer. Try again in a moment.')}
+  drawFin()}
+plB.addEventListener('click',()=>playlistGo(plB));
 
 // ---- Start from a list: a critic's ten fill the places at once (each found by name, so it opens like one you searched for), with Undo ----
 // The lists are data, /vinyl/lists-2026.json: add a publication's list there the day it comes out
@@ -809,7 +849,7 @@ hl.addEventListener('pointerdown',()=>shortLink(true));
 hl.addEventListener('click',()=>copied(hl));
 // Share opens the story card the way the crate opens a record; the bar is only its × meanwhile
 function openShare(recs){shortLink(true);document.body.classList.add('sharing');
-  Story.open({recs,name:name.trim(),colors:colors(),link:linkNow,onShare:count,
+  Story.open({recs,name:name.trim(),colors:colors(),link:linkNow,onShare:count,playlist:plOK&&full()&&spIds().length?{icon:SPM,go:playlistGo}:null,
     onClose:()=>{document.body.classList.remove('sharing');morph('icons');one.querySelector('[data-k=share]').focus({preventScroll:true})}});
   morph('shr')}
 one.addEventListener('click',async e=>{
