@@ -414,6 +414,7 @@ try{const q=new URLSearchParams(location.search),v=JSON.parse(localStorage.getIt
 </div></div>
 <div class="note" id="note" role="status" aria-live="polite"><span></span><button type="button" class="nu lk">Undo</button><button type="button" class="nx" aria-label="Dismiss"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button></div>
 <script src="/vinyl/visitor-crate.js"></script>
+<script src="/vinyl/story.js"></script>
 <script>
 const $=(s,r=document)=>r.querySelector(s);
 const V=window.VisitorCrate,KEY='top10-2026',TEN=10,YEAR='2026';
@@ -780,7 +781,10 @@ one.addEventListener('click',async e=>{
   if(k==='col'){morph('cols');cols.querySelector('.dot[aria-pressed=true]')?.focus({preventScroll:true});return}
   if(k==='close'){morph('icons');one.querySelector('[data-k=col]').focus({preventScroll:true});return}
   if(k==='copy'){copied();return}
-  if(k==='share'){if(navigator.share){count();const url=await linkNow();try{await navigator.share({title:whose(),url})}catch{}}else copied();return}
+  // Share opens the story view (public/vinyl/story.js): three pictures for Instagram, TikTok and Snapchat, and the link beside them
+  if(k==='share'){const recs=filled().filter(r=>r.src!=='w');
+    if(!recs.length||!window.Story){if(navigator.share){count();const url=await linkNow();try{await navigator.share({title:whose(),url})}catch{}}else copied();return}
+    Story.open({recs,name:name.trim(),colors:colors(),link:linkNow,og:'/og/2026'+new URL(link()).search,title:whose(),onShare:count,from:b});return}
   // a color dot; your own opens text and page pickers, starting from the colors on screen
   const d=e.target.closest('.dot');
   if(d){const t=d.dataset.t;if(t==='x'){openCust();return}if(t===look.t)return;look={t};hFor='';d.focus({preventScroll:true});paint();drawBar();save()}
