@@ -41,6 +41,16 @@
   /* layers the whole page stacks by, bottom to top (inside a component, plain 1 to 4 is fine) */
   --z-panel:5;--z-bar:6;--z-record:10;--z-raised:11;--z-pop:12;--z-toast:20;--z-tip:30;--z-about:100;--z-grain:2147483000;
 }
+/* scrollbars, everywhere: a thin thumb in the page's own text color with no track, so it follows any palette (a 2026 list on Lemon too).
+   Each element mixes from its own --fg. Places that hide their bar (scrollbar-width:none) still do; they're more specific */
+*{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--fg) 22%,transparent) transparent}
+/* browsers without scrollbar-color (older Safari) draw the same thumb from the -webkit- parts */
+@supports not (scrollbar-color:red blue){
+  ::-webkit-scrollbar{width:12px;height:12px}
+  ::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:none}
+  ::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--fg) 22%,transparent);border:4px solid transparent;background-clip:padding-box;border-radius:6px}
+  ::-webkit-scrollbar-thumb:hover{background-color:color-mix(in srgb,var(--fg) 40%,transparent)}
+}
 /* Breakpoints can't be variables, so they're written out. These are the ones in use:
    phone           (max-width:700px), or html.phone, which also catches a phone on its side; laptop from (min-width:701px)
    wide laptop     (min-width:1041px) / (max-width:1040px)
