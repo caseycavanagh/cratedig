@@ -181,7 +181,7 @@ h1{font-size:var(--fs-6);font-weight:500;letter-spacing:-.02em;line-height:1.1;t
 .from{position:relative;display:grid;justify-items:start;margin-top:28px}
 .from[hidden]{display:grid!important;visibility:hidden} /* it keeps its room, so the list never moves when it goes */
 /* the card under number ten once all ten are real records (Casey's pick C, 2026-12-02): it takes Start from a list's room.
-   Heading and line are slots the "you did it" moment can fill; the rows under them are actions, the Spotify playlist first */
+   Its heading (and a line under it, if one's ever wanted) is a slot the "you did it" moment can fill; the rows under them are actions, the Spotify playlist first */
 body.full .from{display:none!important}
 .fin{margin-top:28px}
 .fin .fc{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;flex-wrap:wrap;padding:20px;border-radius:var(--r-panel);background:var(--sheet)}
@@ -429,7 +429,7 @@ try{const q=new URLSearchParams(location.search),v=JSON.parse(localStorage.getIt
     <ul class="found" id="found" aria-live="polite"></ul>
   </div>
   <div class="from" id="from" hidden><button class="gh lk" type="button" id="fromB" aria-haspopup="menu" aria-expanded="false" aria-controls="fromM">Start from a list<svg class="wc" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="tsm" id="fromM" role="menu" aria-labelledby="fromB" hidden></div></div>
-  <section class="fin" id="fin" aria-labelledby="finH" hidden><div class="fc"><div class="fh"><h2 id="finH">All ten, in order</h2><p>Every song, number one first</p></div><div class="fa"><button type="button" class="btn" id="plB"></button></div></div></section>
+  <section class="fin" id="fin" aria-labelledby="finH" hidden><div class="fc"><div class="fh"><h2 id="finH">All ten, in order</h2></div><div class="fa"><button type="button" class="btn" id="plB"></button></div></div></section>
 </main>
 <footer class="ft"><a href="https://caseycavanagh.com">Made by Casey Cavanagh</a><span aria-hidden="true">·</span><a href="/privacy">Privacy</a></footer>
 </div>
@@ -659,7 +659,9 @@ const SPIN='<svg class="spin" viewBox="0 0 24 24" aria-hidden="true"><circle cx=
 const fin=$('#fin'),plB=$('#plB');let plOK=false;const plMade={};
 const spIds=()=>filled().map(r=>r.spotify||(r.src==='s'?r.id:'')).filter(Boolean);
 const full=()=>filled().length===TEN&&!slots.some(r=>r.src==='w');
-function drawFin(){const on=plOK&&full()&&spIds().length>0;fin.hidden=!on;document.body.classList.toggle('full',on);
+// ?try=playlist shows the card before the Crate Dig account is signed in, to look at it on a preview (a press then just says Spotify didn't answer)
+const plTry=new URLSearchParams(location.search).get('try')==='playlist';
+function drawFin(){const on=(plOK||plTry)&&full()&&spIds().length>0;fin.hidden=!on;document.body.classList.toggle('full',on);
   if(!plB.classList.contains('busy'))plB.innerHTML=`${SPM}${SPIN}<span>${plMade[spIds().join()]?'Open in Spotify':'Make a playlist'}</span>`}
 fetch('/api/playlist').then(r=>r.ok?r.json():null).then(d=>{plOK=!!d?.ready;drawFin()}).catch(()=>{});
 async function playlistGo(b){
@@ -849,7 +851,7 @@ hl.addEventListener('pointerdown',()=>shortLink(true));
 hl.addEventListener('click',()=>copied(hl));
 // Share opens the story card the way the crate opens a record; the bar is only its × meanwhile
 function openShare(recs){shortLink(true);document.body.classList.add('sharing');
-  Story.open({recs,name:name.trim(),colors:colors(),link:linkNow,onShare:count,playlist:plOK&&full()&&spIds().length?{icon:SPM,go:playlistGo}:null,
+  Story.open({recs,name:name.trim(),colors:colors(),link:linkNow,onShare:count,playlist:(plOK||plTry)&&full()&&spIds().length?{icon:SPM,go:playlistGo}:null,
     onClose:()=>{document.body.classList.remove('sharing');morph('icons');one.querySelector('[data-k=share]').focus({preventScroll:true})}});
   morph('shr')}
 one.addEventListener('click',async e=>{
