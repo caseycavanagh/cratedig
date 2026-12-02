@@ -29,12 +29,12 @@ function foot(x,c,o,y){mark(x,P,y,46,c.fg);x.fillStyle=c.fg;x.font=`700 34px ${F
   const left=P+46+14+x.measureText('Crate Dig').width+40;if(o.url){x.fillStyle=c.mu;x.font=`500 30px ${FONT}`;x.textAlign='right';x.fillText(fit(x,o.url,W-P-left),W-P,y+24);x.textAlign='left'}x.textBaseline='alphabetic'}
 
 const CARDS={
-  // A, the list: number, cover, album and artist for each
-  list(x,c,o){head(x,c,o,250);const y0=510;o.recs.forEach((r,i)=>{const y=y0+i*96;
-    x.fillStyle=c.n;x.font=`600 44px ${FONT}`;x.textAlign='right';x.fillText(String(i+1),P+62,y+62);x.textAlign='left';
-    cover(x,o.ims[i],P+88,y+7,82,c.soft);const tx=P+88+82+26,tw=W-P-tx;
-    x.fillStyle=c.fg;x.font=`600 37px ${FONT}`;x.fillText(fit(x,r.title,tw),tx,y+44);x.fillStyle=c.mu;x.font=`500 30px ${FONT}`;x.fillText(fit(x,r.artist,tw),tx,y+82)});
-    foot(x,c,o,1500)}
+  // A, the list: number, cover, album and artist for each, spread down the whole card (Casey, 2026-12-02: space it out)
+  list(x,c,o){head(x,c,o,230);const y0=520,step=116,s=100;o.recs.forEach((r,i)=>{const y=y0+i*step;
+    x.fillStyle=c.n;x.font=`600 48px ${FONT}`;x.textAlign='right';x.fillText(String(i+1),P+66,y+s/2+17);x.textAlign='left';
+    cover(x,o.ims[i],P+92,y,s,c.soft);const tx=P+92+s+30,tw=W-P-tx;
+    x.fillStyle=c.fg;x.font=`600 40px ${FONT}`;x.fillText(fit(x,r.title,tw),tx,y+44);x.fillStyle=c.mu;x.font=`500 32px ${FONT}`;x.fillText(fit(x,r.artist,tw),tx,y+88)});
+    foot(x,c,o,1716)}
 };
 const ORDER=['list'];
 
@@ -70,12 +70,13 @@ const CSS=`
 .sv-by{margin:6px 0 0;font-size:var(--fs-4);color:var(--m);overflow-wrap:anywhere}
 .sv-row{display:flex;align-items:center;gap:10px;margin-top:28px}
 .sv-go{all:unset;box-sizing:border-box;cursor:pointer;height:46px;padding:0 22px 0 18px;border-radius:var(--r-pill);background:var(--fg);color:var(--on-fg);display:inline-flex;align-items:center;gap:8px;font-size:var(--fs-4);font-weight:500;white-space:nowrap;transition:transform .35s var(--ease),opacity .25s}
-.sv-go svg,.sv-cp svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sv-go svg,.sv-cp svg,.sv-dl svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .sv-go:active{transform:scale(.96)}
-.sv-go[aria-disabled=true]{opacity:.5;cursor:default}
-.sv-cp{all:unset;box-sizing:border-box;cursor:pointer;width:46px;height:46px;border-radius:50%;border:1px solid var(--line2);display:grid;place-items:center;color:var(--fg);transition:transform .35s var(--ease),background-color .2s}
-.sv-cp:active{transform:scale(.92)}
-@media(hover:hover){.sv-cp:hover{background:var(--hov)}.sv-go:hover{transform:scale(1.02)}}
+.sv-go[aria-disabled=true],.sv-dl[aria-disabled=true]{opacity:.5;cursor:default}
+.sv-cp,.sv-dl{all:unset;box-sizing:border-box;cursor:pointer;width:46px;height:46px;border-radius:50%;border:1px solid var(--line2);display:grid;place-items:center;color:var(--fg);transition:transform .35s var(--ease),background-color .2s}
+.sv-dl[hidden]{display:none}
+.sv-cp:active,.sv-dl:active{transform:scale(.92)}
+@media(hover:hover){.sv-cp:hover,.sv-dl:hover{background:var(--hov)}.sv-go:hover{transform:scale(1.02)}}
 @media(max-width:1040px){.sv-g{flex-direction:column;gap:32px}.sv-i{width:var(--cw);transform:translateY(-30%) scale(.96)}}
 @media(max-width:700px){
   .sv-pg{display:block;padding:calc(env(safe-area-inset-top) + 64px) 0 calc(env(safe-area-inset-bottom) + 120px)}
@@ -106,10 +107,10 @@ function open(o){
   <div class="sv-pg"><div class="sv-g">
     <div class="sv-st"><canvas width="${W}" height="${H}" role="img" aria-label="Your top 10 as a picture"></canvas><div class="sv-lt"></div></div>
     <div class="sv-i"><h2 id="svT">My 2026 top 10</h2>${o.name?`<p class="sv-by">by ${escH(o.name)}</p>`:''}
-      <div class="sv-row"><button type="button" class="sv-go" aria-disabled="true"></button><button type="button" class="sv-cp" aria-label="Copy link">${svg('link')}</button></div></div>
+      <div class="sv-row"><button type="button" class="sv-go" aria-disabled="true"></button><button type="button" class="sv-dl" aria-label="Download image" hidden>${svg('dl')}</button><button type="button" class="sv-cp" aria-label="Copy link">${svg('link')}</button></div></div>
   </div></div>`;
   document.body.appendChild(v);
-  const stage=v.querySelector('.sv-st'),cv=v.querySelector('canvas'),go=v.querySelector('.sv-go'),cp=v.querySelector('.sv-cp');
+  const stage=v.querySelector('.sv-st'),cv=v.querySelector('canvas'),go=v.querySelector('.sv-go'),cp=v.querySelector('.sv-cp'),dl=v.querySelector('.sv-dl');
   st={v,o,files:canFiles(),blob:null,lx:22,ly:14,tx:22,ty:14,vx:0,vy:0,raf:0};
   // the card's size: on a phone as tall as leaves the name and Share above the bar; on a laptop as tall as the screen allows beside them
   const env=k=>{const t=document.createElement('div');t.style.cssText=`position:fixed;top:env(safe-area-inset-${k})`;document.body.appendChild(t);const y=parseFloat(getComputedStyle(t).top)||0;t.remove();return y};
@@ -123,12 +124,16 @@ function open(o){
     st.tx=Math.max(-20,Math.min(120,(e.clientX-r.left)/r.width*100));st.ty=Math.max(-20,Math.min(120,(e.clientY-r.top)/r.height*100));if(!st.raf)st.raf=requestAnimationFrame(tick)});
   v.querySelector('.sv-x').addEventListener('click',close);
   st.key=e=>{if(e.key==='Escape'){e.preventDefault();close()}};document.addEventListener('keydown',st.key);
-  const label=()=>{go.innerHTML=st.files?`${svg('share')}<span>Share</span>`:`${svg('dl')}<span>Save image</span>`;go.setAttribute('aria-disabled',String(!st.blob))};
-  // Share: the picture alone (a link riding along makes some apps drop one or the other; the address is printed on it). Without picture sharing it saves.
-  go.addEventListener('click',async()=>{if(!st.blob)return;o.onShare?.();const name='my-2026-top-10.png';
-    if(st.files){try{await navigator.share({files:[new File([st.blob],name,{type:'image/png'})]})}catch{}return}
-    const u=URL.createObjectURL(st.blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
-    go.innerHTML=`${svg('check')}<span>Saved</span>`;setTimeout(label,1600)});
+  const label=()=>{go.innerHTML=st.files?`${svg('share')}<span>Share</span>`:`${svg('dl')}<span>Save image</span>`;go.setAttribute('aria-disabled',String(!st.blob));dl.setAttribute('aria-disabled',String(!st.blob))};
+  // Share: the picture alone (a link riding along makes some apps drop one or the other; the address is printed on it).
+  // Download saves the PNG itself: a circle beside Share where pictures can be shared, and Share's own job (Save image) where they can't
+  const save=btn=>{if(!st.blob)return;o.onShare?.();const u=URL.createObjectURL(st.blob),a=document.createElement('a');a.href=u;a.download='my-2026-top-10.png';
+    document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
+    if(btn===go){go.innerHTML=`${svg('check')}<span>Saved</span>`;setTimeout(label,1600)}else{dl.innerHTML=svg('check');setTimeout(()=>dl.innerHTML=svg('dl'),1600)}};
+  go.addEventListener('click',async()=>{if(!st.blob)return;
+    if(st.files){o.onShare?.();try{await navigator.share({files:[new File([st.blob],'my-2026-top-10.png',{type:'image/png'})]})}catch{}return}
+    save(go)});
+  dl.hidden=!st.files;dl.addEventListener('click',()=>save(dl));
   // Safari only lets the clipboard be written during the tap, so the link goes in as a promise there
   cp.addEventListener('click',async()=>{o.onShare?.();const p=o.link();
     try{if(window.ClipboardItem&&navigator.clipboard?.write)await navigator.clipboard.write([new ClipboardItem({'text/plain':p.then(u=>new Blob([u],{type:'text/plain'}))})]);else await navigator.clipboard.writeText(await p)}
