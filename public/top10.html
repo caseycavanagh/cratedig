@@ -306,7 +306,8 @@ body.sharing .dock::before{opacity:0}
 
 /* the list's own address, top right across from the mark (Casey's pick, 2026-11-30: L4). It's there as soon as the list has a record, glowing
    while the link is on the way (after the first pick, and when the name changes); a tap copies it, as Copy link does, and the words cross-fade to "Link copied" for a moment */
-.hl{all:unset;box-sizing:border-box;cursor:pointer;margin-left:auto;min-width:0;max-width:min(64vw,440px);height:44px;display:flex;align-items:center;gap:6px;padding:0 8px;
+/* all:unset would put back the header's pointer-events:none, so a tap would fall through to the list; the address can be selected too */
+.hl{all:unset;pointer-events:auto;-webkit-user-select:text;user-select:text;box-sizing:border-box;cursor:pointer;margin-left:auto;min-width:0;max-width:min(64vw,440px);height:44px;display:flex;align-items:center;gap:6px;padding:0 8px;
   font-size:var(--fs-2);font-weight:500;line-height:1.3;color:var(--t2);white-space:nowrap;transition:color .2s}
 /* the icon and the words keep their left edge: the address and "Link copied" share one cell as wide as the wider of them, so nothing moves when they swap */
 .hl .ic{flex:none;position:relative;width:16px;height:16px}
@@ -315,7 +316,7 @@ body.sharing .dock::before{opacity:0}
 .hl .tw{display:grid;justify-items:start;min-width:0}
 .hl .tw>span{grid-area:1/1;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;transition:opacity .25s var(--ease),translate .35s var(--ease)}
 .hl .ad b{font-weight:500;color:var(--fg)}
-.hl .ok{color:var(--fg);opacity:0;translate:0 6px}
+.hl .ok{color:var(--fg);opacity:0;translate:0 6px;-webkit-user-select:none;user-select:none}
 /* while its link is on the way, the icon stays put and a bar the size of the address glows in the words' place (the search's loading rows, .sk) */
 .hl .bone{display:none;align-self:center;width:136px;height:10px;border-radius:4px;position:relative;overflow:hidden;background:color-mix(in srgb,var(--fg) 7%,transparent)}
 .hl .bone::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--fg) 8%,transparent) 50%,transparent);translate:-100% 0;animation:sweep 1.3s var(--ease) infinite}
