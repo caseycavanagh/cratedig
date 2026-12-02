@@ -1,11 +1,14 @@
-// Story cards for a 2026 top 10 (Casey's picks, 2026-12-01, from the story sheet: cards A, C and I, the share view S1 with S2's Story/Link switch).
-// Instagram, TikTok and Snapchat take no links from a web page, only a picture handed to the phone's own share sheet, so Share opens a full-screen
-// view of three 1080×1920 cards drawn here on a canvas: A the list, C the covers five by two, I the spines on two shelves of five. Swipe to pick one;
-// Share hands that picture to the share sheet (navigator.share with files), or on a browser that can't share pictures, Save image downloads it.
-// Link shows the link preview (/og/2026) and shares the address, as the bar's Share did before. Crate Dig sits bottom left on every card.
+// Story cards for a 2026 top 10 (Casey's picks, 2026-12-01, from the story sheet: cards A and C, swipe to pick (S4) with a Story/Link switch (S2)).
+// Instagram, TikTok and Snapchat take no links from a web page, only a picture handed to the phone's own share sheet. So Share in the maker's
+// glass bar turns the bar into the share controls (× · Story/Link · Share), the list sinks back, and the cards rise out of it: two 1080×1920
+// pictures drawn here on canvases, A the list and C the covers five by two (I, the spines, was dropped after a try). They sit in a little deck
+// like records in the crate: drag or swipe between them (they follow the finger and settle on a spring), the front one catches the light under
+// the pointer and leans toward it. Link turns the front card around, the way a record turns over in the crate, to the link preview on its back.
+// Share hands the front picture alone to the share sheet (navigator.share with files); a browser that can't share pictures saves it instead.
 // The pictures are drawn as the view opens, because Safari only opens the share sheet straight after a tap: nothing is fetched once Share is pressed.
-// Covers load with crossOrigin (Spotify and Apple send CORS headers); one that can't be read becomes a soft square.
-// Story.open({recs:[{title,artist,thumb,fallback}], name, colors:{bg,fg,n}, link:()=>Promise<url>, og:'/og/2026?…', title, onShare, from})
+// Covers load with crossOrigin (Spotify and Apple send CORS headers); one that can't be read is a soft square. Crate Dig sits bottom left on each.
+// Story.open({recs, name, colors:{bg,fg,n}, link:()=>Promise<url>, og:'/og/2026?…', title, page:<element to sink>, bar:<element the deck stops above>,
+//   onSide(side), onClose(), onReady()}) → Story.side('story'|'link'), Story.go() → Promise<'shared'|'saved'|'link'|null>, Story.close()
 (function(){
 'use strict';
 const W=1080,H=1920,P=96;
@@ -14,15 +17,10 @@ const MARK=["M157.145 0.0252864C160.03 -0.268345 162.5 2.03448 162.5 4.94184V20.
 const FONT='-apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",Roboto,sans-serif';
 const hex=h=>{h=(h||'').replace('#','');return [0,2,4].map(i=>parseInt(h.slice(i,i+2),16)||0)};
 const mix=(a,b,p)=>{const A=hex(a),B=hex(b);return `rgb(${A.map((x,i)=>Math.round(x*p+B[i]*(1-p))).join(',')})`};
-const lum=([r,g,b])=>(.2126*r+.7152*g+.0722*b)/255;
 
 function load(r){return new Promise(res=>{if(!r||!r.thumb)return res(null);const tryU=(u,next)=>{const im=new Image();im.crossOrigin='anonymous';im.decoding='async';
   im.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=1;c.getContext('2d').drawImage(im,0,0,1,1);c.getContext('2d').getImageData(0,0,1,1);res(im)}catch{next?tryU(next):res(null)}};
   im.onerror=()=>next?tryU(next):res(null);im.src=u};tryU(r.thumb,r.fallback)})}
-// a cover's average color, pushed a little toward its own contrast, for its spine
-function avg(im){try{const c=document.createElement('canvas');c.width=c.height=8;const x=c.getContext('2d');x.drawImage(im,0,0,8,8);const d=x.getImageData(0,0,8,8).data;let s=[0,0,0];
-  for(let i=0;i<d.length;i+=4){s[0]+=d[i];s[1]+=d[i+1];s[2]+=d[i+2]}return s.map(v=>Math.round(Math.min(255,Math.max(0,(v/64-128)*1.25+128))))}catch{return null}}
-
 function fit(x,t,w){t=String(t||'');if(x.measureText(t).width<=w)return t;while(t.length>1&&x.measureText(t+'…').width>w)t=t.slice(0,-1);return t.trimEnd()+'…'}
 function rr(x,X,Y,w,h,r){x.beginPath();if(x.roundRect)x.roundRect(X,Y,w,h,r);else x.rect(X,Y,w,h)}
 function cover(x,im,X,Y,s,soft,r=3){x.save();rr(x,X,Y,s,s,r);x.clip();if(im){const k=Math.min(im.naturalWidth,im.naturalHeight)||1;x.drawImage(im,(im.naturalWidth-k)/2,(im.naturalHeight-k)/2,k,k,X,Y,s,s)}else{x.fillStyle=soft;x.fillRect(X,Y,s,s)}x.restore()}
@@ -44,129 +42,122 @@ const CARDS={
   // C, the covers: the link card's grid stood up, five by two from edge to edge, no numbers
   wall(x,c,o){const t=560;head(x,c,o,t,'center',112);const g=t+260,s=W/5;
     for(let i=0;i<10;i++)cover(x,o.ims[i]||null,(i%5)*s,g+Math.floor(i/5)*s,s,i<o.recs.length?c.soft:c.soft2,0);
-    foot(x,c,o,1500)},
-  // I, the spines: ten records seen from the shelf on two shelves of five, each spine in its cover's own color, number one pulled up a little
-  spines(x,c,o){head(x,c,o,250,'left',96);const sw=(W-2*P)/5,sh=470;
-    [470,990].forEach((top,row)=>{for(let k=0;k<5;k++){const i=row*5+k,r=o.recs[i],X=P+k*sw,lift=i===0?30:0,Y=top-lift,h=sh+lift;
-      const col=r&&o.ims[i]?avg(o.ims[i]):null,bg=col?`rgb(${col})`:(r?c.soft:c.soft2),ink=col?(lum(col)>.55?'#111111':'#ffffff'):c.mu;
-      x.fillStyle=bg;x.fillRect(X,Y,sw,h);
-      const g=x.createLinearGradient(X,0,X+sw,0);g.addColorStop(0,'rgba(255,255,255,.14)');g.addColorStop(.12,'rgba(255,255,255,0)');g.addColorStop(.85,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.28)');x.fillStyle=g;x.fillRect(X,Y,sw,h);
-      if(!r)continue;
-      x.fillStyle=ink;x.font=`700 40px ${FONT}`;x.textAlign='center';x.fillText(String(i+1),X+sw/2,Y+h-28);x.textAlign='left';
-      x.save();x.translate(X+sw/2,Y+30);x.rotate(Math.PI/2);const len=h-30-96;
-      x.fillStyle=ink;x.font=`600 40px ${FONT}`;x.fillText(fit(x,r.title,len),0,-6);x.globalAlpha=.78;x.font=`500 28px ${FONT}`;x.fillText(fit(x,r.artist,len),0,34);x.restore()}
-      x.fillStyle=mix(c.fg0,c.bg0,.28);x.fillRect(P-20,top+sh,W-2*P+40,12)});
-    foot(x,c,o,1520)}
+    foot(x,c,o,1500)}
 };
-const ORDER=['list','wall','spines'],NAMES={list:'The list',wall:'The covers',spines:'The spines'};
+const ORDER=['list','wall'],NAMES={list:'The list',wall:'The covers'};
 
-async function draw(o){
-  const c={bg:o.colors.bg,fg:o.colors.fg,n:o.colors.n||o.colors.fg,bg0:o.colors.bg,fg0:o.colors.fg,mu:mix(o.colors.fg,o.colors.bg,.7),soft:mix(o.colors.fg,o.colors.bg,.12),soft2:mix(o.colors.fg,o.colors.bg,.06)};
-  try{await document.fonts?.ready}catch{}
-  return Promise.all(ORDER.map(k=>new Promise(res=>{const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
-    x.fillStyle=c.bg;x.fillRect(0,0,W,H);try{CARDS[k](x,c,o)}catch(e){console.warn(e)}cv.toBlob(b=>res(b),'image/png')})))}
+const pal=cl=>({bg:cl.bg,fg:cl.fg,n:cl.n||cl.fg,mu:mix(cl.fg,cl.bg,.7),soft:mix(cl.fg,cl.bg,.12),soft2:mix(cl.fg,cl.bg,.06)});
+function paint(cv,k,o,c){const x=cv.getContext('2d');x.fillStyle=c.bg;x.fillRect(0,0,W,H);try{CARDS[k](x,c,o)}catch(e){console.warn(e)}}
+// the pictures alone, for anything that wants them without the view
+async function draw(o){const c=pal(o.colors);try{await document.fonts?.ready}catch{}
+  return Promise.all(ORDER.map(k=>new Promise(res=>{const cv=document.createElement('canvas');cv.width=W;cv.height=H;paint(cv,k,o,c);cv.toBlob(res,'image/png')})))}
 
-// ---- the share view ----
-const IC={share:'<path d="M12 3.5v11M8 7.5l4-4 4 4M7 11H6.5A1.5 1.5 0 0 0 5 12.5v6A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-6a1.5 1.5 0 0 0-1.5-1.5H17"/>',
-  link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',dl:'<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/>',
-  x:'<path d="M7 7l10 10M17 7L7 17"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',l:'<path d="M14.5 6l-6 6 6 6"/>',r:'<path d="M9.5 6l6 6-6 6"/>'};
-const ic=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
+// ---- the deck ----
 const CSS=`
-.sv{position:fixed;inset:0;z-index:var(--z-pop);display:flex;flex-direction:column;align-items:center;gap:14px;padding:calc(env(safe-area-inset-top) + 12px) 0 calc(env(safe-area-inset-bottom) + 20px);background:color-mix(in srgb,var(--bg) 94%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);color:var(--fg);font-family:var(--sans);animation:svIn .35s var(--ease)}
-.sv.out{opacity:0;transition:opacity .18s var(--out)}
-@keyframes svIn{from{opacity:0}}
-:where(.sv) button{all:unset;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.sv button:focus-visible{outline:1px solid var(--ring);outline-offset:2px}
-.sv-top{position:relative;width:100%;display:flex;justify-content:center;padding:0 max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left));box-sizing:border-box}
-.sv-tabs{display:flex;gap:4px;padding:3px;border-radius:var(--r-pill);background:var(--soft)}
-.sv-tabs button{height:34px;padding:0 18px;border-radius:var(--r-pill);display:flex;align-items:center;font-size:var(--fs-2);font-weight:500;color:var(--t2);white-space:nowrap;transition:background-color .2s,color .2s}
-.sv-tabs button[aria-pressed=true]{background:var(--fg);color:var(--on-fg)}
-.sv-x{position:absolute;right:max(14px,env(safe-area-inset-right));top:0;width:40px;height:40px;border-radius:50%;display:grid!important;place-items:center;color:var(--t1);background:var(--soft)}
-.sv-x svg,.sv-ar svg,.sv-go svg,.sv-cp svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.sv-mid{position:relative;flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
-.sv-car{height:100%;width:100%;display:grid;grid-auto-flow:column;grid-auto-columns:var(--cw);gap:14px;padding:0 calc(50% - var(--cw)/2);box-sizing:border-box;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;align-items:center}
-.sv-car::-webkit-scrollbar{display:none}
-.sv-c{scroll-snap-align:center;width:var(--cw);aspect-ratio:9/16;border-radius:12px;overflow:hidden;background:var(--soft);box-shadow:0 0 0 1px var(--line),var(--float);transition:opacity .3s,transform .4s var(--ease);opacity:.4;transform:scale(.94)}
-.sv-c.on{opacity:1;transform:none}
-.sv-c img{display:block;width:100%;height:100%}
-.sv-c.wait{background:linear-gradient(100deg,var(--soft) 40%,var(--sel) 50%,var(--soft) 60%) 0 0/300% 100%;animation:svSh 1.4s linear infinite}
-@keyframes svSh{to{background-position:-150% 0}}
-.sv-ar{position:absolute;top:50%;width:48px;height:48px;margin-top:-24px;border-radius:50%;display:none!important;place-items:center;background:var(--glass);border:1px solid var(--line);color:var(--fg);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
-.sv-ar[disabled]{opacity:0;pointer-events:none}
-@media(hover:hover) and (pointer:fine){.sv-ar{display:grid!important}}
-.sv-ln{width:min(560px,calc(100% - 32px));display:grid;gap:10px}
-.sv-ln img{display:block;width:100%;aspect-ratio:1200/630;border-radius:var(--r-in);background:var(--soft);box-shadow:0 0 0 1px var(--line);object-fit:cover}
-.sv-ln p{margin:0;font-size:var(--fs-3);color:var(--t2);overflow-wrap:anywhere}
-.sv-dots{display:flex;gap:6px;height:6px}
-.sv-dots i{width:6px;height:6px;border-radius:3px;background:var(--t3);transition:width .3s var(--ease),background-color .2s}
-.sv-dots i.on{width:18px;background:var(--fg)}
-.sv-acts{display:grid;gap:10px;width:min(400px,calc(100% - 32px))}
-.sv-go,.sv-cp{height:50px;border-radius:var(--r-pill);display:flex!important;align-items:center;justify-content:center;gap:8px;font-size:var(--fs-4);font-weight:500;white-space:nowrap;transition:transform .15s,opacity .2s}
-.sv-go{background:var(--fg);color:var(--on-fg)}
-.sv-go[aria-disabled=true]{opacity:.5;cursor:default}
-.sv-cp{border:1px solid var(--line2);color:var(--fg)}
-.sv-go:active,.sv-cp:active{transform:scale(.98)}
-@media(min-width:701px){.sv-acts{grid-template-columns:1fr 1fr}}
-@media(prefers-reduced-motion:reduce){.sv,.sv-c,.sv-dots i{animation:none;transition:none}.sv-c.wait{animation:none}}
+.svp{transition:transform .6s var(--ease),opacity .45s var(--ease);transform-origin:50% 40%}
+.svp.sunk{transform:scale(.92);opacity:.18;pointer-events:none}
+.sv{position:fixed;inset:0;z-index:calc(var(--z-bar) - 1);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.sv-st{position:absolute;left:0;right:0;perspective:1800px;perspective-origin:50% 45%}
+.sv-c{position:absolute;left:50%;top:0;width:var(--cw);height:var(--ch);margin-left:calc(var(--cw)/-2);transform-style:preserve-3d;will-change:transform;cursor:grab}
+.sv.drag .sv-c{cursor:grabbing}
+.sv-f,.sv-b{position:absolute;inset:0;opacity:var(--o,1);border-radius:calc(var(--cw)/40);overflow:hidden;-webkit-backface-visibility:hidden;backface-visibility:hidden;box-shadow:0 0 0 1px var(--line),var(--rest)}
+.sv-f canvas{display:block;width:100%;height:100%}
+.sv-lt{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .4s;background:radial-gradient(70% 45% at var(--lx,22%) var(--ly,14%),rgba(255,255,255,.22),rgba(255,255,255,0) 70%),linear-gradient(115deg,rgba(255,255,255,.06),rgba(0,0,0,.08))}
+.sv-c.front .sv-lt{opacity:var(--light)}
+.sv-b{transform:rotateY(180deg);background:var(--bg);display:flex;flex-direction:column;justify-content:center;gap:5%;padding:0 7%}
+.sv-b img{display:block;width:100%;aspect-ratio:1200/630;object-fit:cover;border-radius:calc(var(--cw)/60);background:var(--soft);box-shadow:0 0 0 1px var(--line)}
+.sv-b b{font-size:clamp(13px,calc(var(--cw)/16),var(--fs-5));font-weight:500;letter-spacing:-.015em;line-height:1.2;color:var(--fg);overflow-wrap:anywhere}
+.sv-b span{display:block;margin-top:6px;font-size:clamp(11px,calc(var(--cw)/24),var(--fs-3));font-weight:400;color:var(--t2);overflow-wrap:anywhere}
+.sv-b .mk{position:absolute;left:7%;bottom:5.5%;display:flex;align-items:center;gap:8px;font-weight:var(--w-name);font-size:clamp(11px,calc(var(--cw)/24),var(--fs-3));color:var(--fg)}
+.sv-b .mk svg{width:1.35em;height:1.35em;fill:currentColor}
+@media(prefers-reduced-motion:reduce){.svp{transition:opacity .2s}.svp.sunk{transform:none}}
 `;
-let st;
+let st=null;
+const reduce=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+const fine=()=>matchMedia('(hover:hover) and (pointer:fine)').matches;
 function canFiles(){try{return !!(navigator.canShare&&navigator.canShare({files:[new File([new Blob(['x'],{type:'image/png'})],'x.png',{type:'image/png'})]}))}catch{return false}}
+const MARKSVG=`<svg viewBox="0 0 350 350" aria-hidden="true">${MARK.map(d=>`<path fill-rule="evenodd" d="${d}"/>`).join('')}</svg>`;
+const escH=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 
 function open(o){
-  if(st)return;if(!document.getElementById('sv-css')){const s=document.createElement('style');s.id='sv-css';s.textContent=CSS;document.head.appendChild(s)}
-  const files=canFiles(),from=o.from||document.activeElement;
-  const v=document.createElement('div');v.className='sv';v.setAttribute('role','dialog');v.setAttribute('aria-modal','true');v.setAttribute('aria-label','Share');
-  v.innerHTML=`<div class="sv-top"><div class="sv-tabs" role="group" aria-label="What to share"><button type="button" data-tab="story" aria-pressed="true">Story</button><button type="button" data-tab="link" aria-pressed="false">Link</button></div><button type="button" class="sv-x" aria-label="Close">${ic('x')}</button></div>
-  <div class="sv-mid"><div class="sv-car" tabindex="-1">${ORDER.map(k=>`<div class="sv-c wait" role="img" aria-label="${NAMES[k]}"></div>`).join('')}</div><button type="button" class="sv-ar" data-d="-1" aria-label="Previous card">${ic('l')}</button><button type="button" class="sv-ar" data-d="1" aria-label="Next card">${ic('r')}</button>
-  <div class="sv-ln" hidden><img alt="" src="${o.og}"><p></p></div></div>
-  <div class="sv-dots" aria-hidden="true">${ORDER.map(()=>'<i></i>').join('')}</div>
-  <div class="sv-acts"><button type="button" class="sv-go" aria-disabled="true"></button><button type="button" class="sv-cp">${ic('link')}<span>Copy link</span></button></div>`;
+  if(st)return;
+  if(!document.getElementById('sv-css')){const s=document.createElement('style');s.id='sv-css';s.textContent=CSS;document.head.appendChild(s)}
+  const c=pal(o.colors),v=document.createElement('div');v.className='sv';v.setAttribute('role','region');v.setAttribute('aria-label','Story cards');
+  v.innerHTML=`<div class="sv-st">${ORDER.map((k,i)=>`<div class="sv-c" data-i="${i}" role="img" aria-label="${NAMES[k]}"><div class="sv-f"><canvas width="${W}" height="${H}"></canvas><div class="sv-lt"></div></div>${i===0?`<div class="sv-b" aria-hidden="true"><img alt="" src="${escH(o.og)}"><div><b>${escH(o.title||'')}</b><span class="sv-u"></span></div><span class="mk">${MARKSVG}Crate Dig</span></div>`:''}</div>`).join('')}</div>`;
   document.body.appendChild(v);
-  st={v,o,files,from,blobs:[],i:0,tab:'story',urls:[]};
-  const car=v.querySelector('.sv-car'),cs=[...car.children],dots=[...v.querySelectorAll('.sv-dots i')],go=v.querySelector('.sv-go'),ars=[...v.querySelectorAll('.sv-ar')],mid=v.querySelector('.sv-mid');
-  v.querySelector('.sv-ln p').textContent=o.title||'';
-  // the cards are as tall as the room allows and never wider than the screen less a peek of the next one
-  const size=()=>{const h=mid.clientHeight,w=Math.min(h*9/16,v.clientWidth-72);v.style.setProperty('--cw',Math.max(120,Math.round(w))+'px');
-    const cw=parseFloat(v.style.getPropertyValue('--cw'));ars[0].style.left=`calc(50% - ${cw/2+72}px)`;ars[1].style.left=`calc(50% + ${cw/2+24}px)`;car.scrollLeft=st.i*(cw+14)};
-  const step=()=>parseFloat(v.style.getPropertyValue('--cw'))+14;
-  const mark=()=>{const i=Math.max(0,Math.min(ORDER.length-1,Math.round(car.scrollLeft/step())));st.i=i;cs.forEach((c,j)=>c.classList.toggle('on',j===i));dots.forEach((d,j)=>d.classList.toggle('on',j===i));ars[0].disabled=i===0;ars[1].disabled=i===ORDER.length-1};
-  const label=()=>{const story=st.tab==='story';go.innerHTML=story&&!files?`${ic('dl')}<span>Save image</span>`:`${ic('share')}<span>Share</span>`;
-    go.setAttribute('aria-disabled',String(story&&!st.blobs[st.i]));v.querySelector('.sv-dots').style.visibility=story?'':'hidden'};
-  st.size=size;size();mark();label();
-  st.ro=new ResizeObserver(()=>{size();mark()});st.ro.observe(mid);
-  car.addEventListener('scroll',()=>{mark();label()},{passive:true});
-  ars.forEach(a=>a.addEventListener('click',()=>car.scrollBy({left:+a.dataset.d*step(),behavior:'smooth'})));
-  v.querySelector('.sv-tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;st.tab=b.dataset.tab;
-    v.querySelectorAll('.sv-tabs button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
-    car.hidden=st.tab!=='story';ars.forEach(a=>a.hidden=st.tab!=='story');v.querySelector('.sv-ln').hidden=st.tab==='story';label()});
-  v.querySelector('.sv-x').addEventListener('click',close);
-  v.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();close()}
-    else if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&st.tab==='story'&&!e.target.closest('.sv-tabs')){e.preventDefault();car.scrollBy({left:(e.key==='ArrowLeft'?-1:1)*step(),behavior:'smooth'})}});
-  // Share: the picture alone (a link riding along makes some apps drop one or the other); the address is printed on it, and Copy link is beside it
-  go.addEventListener('click',async()=>{
-    if(st.tab==='link'){o.onShare?.();const url=await o.link();if(navigator.share){try{await navigator.share({title:o.title,url})}catch{}}else copy(url);return}
-    const b=st.blobs[st.i];if(!b)return;o.onShare?.();
-    const name=`my-2026-top-10-${ORDER[st.i]}.png`;
-    if(files){try{await navigator.share({files:[new File([b],name,{type:'image/png'})]})}catch{}return}
-    const a=document.createElement('a');a.href=st.urls[st.i];a.download=name;document.body.appendChild(a);a.click();a.remove()});
-  v.querySelector('.sv-cp').addEventListener('click',()=>copy());
-  // Safari only lets the clipboard be written during the tap, so the link goes in as a promise there
-  async function copy(known){o.onShare?.();const p=known?Promise.resolve(known):o.link();const cp=v.querySelector('.sv-cp');
-    try{if(window.ClipboardItem&&navigator.clipboard?.write)await navigator.clipboard.write([new ClipboardItem({'text/plain':p.then(u=>new Blob([u],{type:'text/plain'}))})]);else await navigator.clipboard.writeText(await p)}
-    catch{try{await navigator.clipboard.writeText(await p)}catch{return}}
-    cp.innerHTML=`${ic('check')}<span>Link copied</span>`;clearTimeout(st?.cpT);if(st)st.cpT=setTimeout(()=>{cp.innerHTML=`${ic('link')}<span>Copy link</span>`},1600)}
-  requestAnimationFrame(()=>v.querySelector('.sv-tabs button').focus({preventScroll:true}));
-  document.documentElement.style.overflow='hidden';
-  // draw the three pictures now, with the address the list will have (the short link if it comes back quickly)
-  (async()=>{const [ims,url]=await Promise.all([Promise.all(o.recs.slice(0,10).map(load)),Promise.race([o.link(),new Promise(r=>setTimeout(()=>r(''),1500))]).catch(()=>'')]);
-    if(!st||st.v!==v)return;
+  const stage=v.querySelector('.sv-st'),cards=[...v.querySelectorAll('.sv-c')],cvs=cards.map(e=>e.querySelector('canvas'));
+  st={v,o,c,pos:0,vel:0,to:0,flip:0,flipTo:0,raf:0,side:'story',blobs:[],files:canFiles(),tilt:{x:0,y:0,tx:0,ty:0},enter:0,shown:''};
+  const page=o.page;page?.classList.add('svp');
+  // the deck sits between the top of the screen and the bar, as tall as that allows and never wider than the screen less a peek of the next card
+  const size=()=>{const top=(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sat'))||0)+Math.max(18,innerHeight*.03);
+    const bt=o.bar?o.bar.getBoundingClientRect().top:innerHeight-90,room=Math.max(200,bt-24-top-env());
+    const ch=Math.min(room,(innerWidth-64)*16/9,1100),cw=ch*9/16;st.cw=cw;
+    stage.style.top=(top+env())+'px';stage.style.height=ch+'px';v.style.setProperty('--cw',cw+'px');v.style.setProperty('--ch',ch+'px');place()};
+  const env=()=>{const t=document.createElement('div');t.style.cssText='position:fixed;top:env(safe-area-inset-top);';document.body.appendChild(t);const y=parseFloat(getComputedStyle(t).top)||0;t.remove();return y};
+  // each card's place from its distance to the front: the next ones step aside, turn a little and fall back, as records do flipping through a crate
+  function place(){const gap=st.cw*1.02;cards.forEach((e,i)=>{const d=i-st.pos,a=Math.min(1,Math.abs(d));
+    const fl=i===0?st.flip*180:0,fade=i===0?1:1-st.flip;
+    const tx=d*gap*(1-.08*a),rot=-Math.max(-1,Math.min(1,d))*16,sc=1-.1*a,lift=(1-st.enter)*st.cw*.35;
+    const tl=Math.abs(d)<.5?`rotateX(${(-st.tilt.y*5).toFixed(2)}deg) rotateY(${(st.tilt.x*5).toFixed(2)}deg)`:'';
+    e.style.transform=`translate3d(${tx.toFixed(1)}px,${lift.toFixed(1)}px,${(-a*120).toFixed(0)}px) rotateY(${(rot+fl).toFixed(2)}deg) ${tl} scale(${(sc*(.9+.1*st.enter)).toFixed(4)})`;
+    e.style.setProperty('--o',String(Math.max(0,Math.min(1,(1-.5*a)*st.enter*fade))));e.style.zIndex=String(10-Math.round(Math.abs(d)*2));
+    e.classList.toggle('front',Math.abs(d)<.5);
+    // which face shows is picked here, not left to backface-visibility, which WebKit drops in this stack: they swap when the card is edge on
+    if(i===0){const back=st.flip>.5;e.firstElementChild.style.visibility=back?'hidden':'';e.lastElementChild.style.visibility=back?'':'hidden'}})}
+  // one spring for everything that moves here, without overshoot (the crate's); it stops when nothing is left to settle
+  function tick(t){st.raf=0;const dt=st.t?Math.min(.032,(t-st.t)/1000):1/60;st.t=t;let busy=false;
+    const spring=(x,v,to,k=170,d=26)=>{if(reduce())return[to,0];v+=(-k*(x-to)-d*v)*dt;x+=v*dt;return Math.abs(x-to)<.0005&&Math.abs(v)<.002?[to,0]:[x,v]};
+    if(!st.dragging){[st.pos,st.vel]=spring(st.pos,st.vel,st.to);if(st.pos!==st.to)busy=true}
+    [st.flip,st.fv]=spring(st.flip,st.fv||0,st.flipTo,140,24);if(st.flip!==st.flipTo)busy=true;
+    [st.enter,st.ev]=spring(st.enter,st.ev||0,st.enterTo??1,150,25);if(st.enter!==(st.enterTo??1))busy=true;
+    for(const a of['x','y']){const k='t'+a;[st.tilt[a],st.tilt['v'+a]]=spring(st.tilt[a],st.tilt['v'+a]||0,st.tilt[k],120,20);if(st.tilt[a]!==st.tilt[k])busy=true}
+    place();if(busy)st.raf=requestAnimationFrame(tick);else{st.t=0;st.done?.()}}
+  const go=()=>{if(!st.raf)st.raf=requestAnimationFrame(tick)};st.go=go;
+  // drag: the deck follows the finger one to one, rubbery past the ends, and settles where the flick was heading
+  let x0=0,p0=0,last=[],moved=false;
+  v.addEventListener('pointerdown',e=>{if(st.side!=='story'){return}x0=e.clientX;p0=st.pos;last=[[e.timeStamp,e.clientX]];moved=false;st.dragging=true;v.classList.add('drag');v.setPointerCapture?.(e.pointerId)});
+  v.addEventListener('pointermove',e=>{
+    if(e.pointerType==='mouse'||st.dragging){const f=cards[Math.round(st.pos)]?.getBoundingClientRect();if(f&&f.width){const lx=(e.clientX-f.left)/f.width,ly=(e.clientY-f.top)/f.height;
+      cards.forEach(cc=>{cc.style.setProperty('--lx',(lx*100).toFixed(1)+'%');cc.style.setProperty('--ly',(ly*100).toFixed(1)+'%')});
+      if(fine()&&!st.dragging){st.tilt.tx=Math.max(-1,Math.min(1,lx*2-1));st.tilt.ty=Math.max(-1,Math.min(1,ly*2-1));go()}}}
+    if(!st.dragging)return;const dx=e.clientX-x0;if(Math.abs(dx)>4)moved=true;
+    let p=p0-dx/(st.cw*1.02);const max=ORDER.length-1;if(p<0)p=p/3;else if(p>max)p=max+(p-max)/3;st.pos=p;
+    last.push([e.timeStamp,e.clientX]);if(last.length>5)last.shift();place()});
+  const up=e=>{if(!st?.dragging)return;st.dragging=false;v.classList.remove('drag');
+    const [t0,xa]=last[0],[t1,xb]=last[last.length-1],vx=t1>t0?(xb-xa)/(t1-t0):0; // px per ms
+    let to=Math.round(st.pos-vx*180/(st.cw*1.02));
+    if(!moved){const hit=e.target.closest?.('.sv-c');if(hit)to=+hit.dataset.i;else if(e.type==='pointerup'&&!e.target.closest('.sv-c')){close();return}}
+    st.to=Math.max(0,Math.min(ORDER.length-1,to));st.vel=-vx*1000/(st.cw*1.02);go()};
+  v.addEventListener('pointerup',up);v.addEventListener('pointercancel',up);
+  v.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){st.tilt.tx=st.tilt.ty=0;go()}});
+  // the lid of the list: tapping around the deck (not on it) puts it away; Esc too; the arrow keys step through
+  st.key=e=>{if(e.key==='Escape'){e.preventDefault();close()}else if(st.side==='story'&&(e.key==='ArrowLeft'||e.key==='ArrowRight')&&!e.target.closest?.('input')){e.preventDefault();st.to=Math.max(0,Math.min(ORDER.length-1,st.to+(e.key==='ArrowLeft'?-1:1)));go()}};
+  document.addEventListener('keydown',st.key);
+  st.ro=new ResizeObserver(size);st.ro.observe(document.documentElement);size();
+  page?.classList.add('sunk');
+  // rise: the cards come up out of the list on the spring
+  st.enter=0;st.enterTo=1;place();requestAnimationFrame(()=>go());
+  // draw now, covers or not, then again as covers arrive; the pictures to share are made from the last drawing
+  const recs=o.recs.slice(0,10),ims=new Array(recs.length).fill(null);let url='';
+  const render=()=>{if(!st||st.v!==v)return;ORDER.forEach((k,i)=>paint(cvs[i],k,{...o,recs,ims,url},c))};
+  render();
+  const loads=recs.map((r,i)=>load(r).then(im=>{ims[i]=im;render()}));
+  const linkP=Promise.race([o.link(),new Promise(r=>setTimeout(()=>r(''),1500))]).catch(()=>'').then(u=>{
     // a short link prints whole; a long one (the short link didn't come back) prints as the maker's address
-    const shown=!url?'':/\?/.test(url)?location.host+'/2026':String(url).replace(/^https?:\/\//,'');
-    const blobs=await draw({...o,recs:o.recs.slice(0,10),ims,url:shown});if(!st||st.v!==v)return;
-    st.blobs=blobs;blobs.forEach((b,i)=>{if(!b)return;const u=URL.createObjectURL(b);st.urls[i]=u;cs[i].classList.remove('wait');cs[i].innerHTML=`<img alt="" src="${u}">`});label()})();
+    url=!u?'':/\?/.test(u)?location.host+'/2026':String(u).replace(/^https?:\/\//,'');const su=v.querySelector('.sv-u');if(su)su.textContent=url;render()});
+  st.ready=Promise.all([...loads,linkP,document.fonts?.ready]).then(()=>{if(!st||st.v!==v)return;render();
+    return Promise.all(cvs.map(cv=>new Promise(r=>cv.toBlob(r,'image/png')))).then(b=>{if(st&&st.v===v){st.blobs=b;o.onReady?.()}})});
 }
-function close(){if(!st)return;const {v,ro,urls,from}=st;st=null;ro.disconnect();document.documentElement.style.overflow='';
-  v.classList.add('out');setTimeout(()=>{v.remove();urls.forEach(u=>u&&URL.revokeObjectURL(u))},matchMedia('(prefers-reduced-motion:reduce)').matches?0:200);
-  try{from?.focus({preventScroll:true})}catch{}}
-window.Story={open,close,draw};
+function side(s){if(!st)return;st.side=s;st.to=0;st.flipTo=s==='link'?1:0;st.go()}
+// Share: the front picture alone (a link riding along makes some apps drop one or the other); its address is printed on it
+async function shareNow(){if(!st)return null;const o=st.o;
+  if(st.side==='link'){const url=await o.link();if(navigator.share){try{await navigator.share({title:o.title,url});return 'shared'}catch{return null}}return 'link'}
+  const i=Math.round(st.to),b=st.blobs[i];if(!b)return null;const name=`my-2026-top-10-${ORDER[i]==='list'?'list':'covers'}.png`;
+  if(st.files){try{await navigator.share({files:[new File([b],name,{type:'image/png'})]});return 'shared'}catch{return null}}
+  const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return 'saved'}
+function close(){if(!st||st.closing)return;const s=st;s.closing=true;document.removeEventListener('keydown',s.key);s.ro.disconnect();
+  s.o.page?.classList.remove('sunk');s.enterTo=0;s.flipTo=s.flip;s.v.style.pointerEvents='none';
+  const end=()=>{cancelAnimationFrame(s.raf);s.raf=0;s.v.remove();s.o.page?.classList.remove('svp');if(st===s)st=null};s.done=end;s.go();if(reduce())end();setTimeout(()=>{if(s.v.isConnected)end()},900);
+  s.o.onClose?.()}
+window.Story={open,close,side,go:shareNow,draw,ready:()=>!!(st&&st.blobs.length),files:canFiles};
 })();
