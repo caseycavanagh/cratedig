@@ -659,9 +659,10 @@ const SPIN='<svg class="spin" viewBox="0 0 24 24" aria-hidden="true"><circle cx=
 const fin=$('#fin'),plB=$('#plB');let plOK=false;const plMade={};
 const spIds=()=>filled().map(r=>r.spotify||(r.src==='s'?r.id:'')).filter(Boolean);
 const full=()=>filled().length===TEN&&!slots.some(r=>r.src==='w');
-// ?try=playlist shows the card before the Crate Dig account is signed in, to look at it on a preview (a press then just says Spotify didn't answer)
-const plTry=new URLSearchParams(location.search).get('try')==='playlist';
-function drawFin(){const on=(plOK||plTry)&&full()&&spIds().length>0;fin.hidden=!on;document.body.classList.toggle('full',on);
+// on a preview (*.vercel.app) the card shows with any ten real records, before the Crate Dig account is signed in, so it can be looked at
+// (a press there just says Spotify didn't answer). The maker rewrites its address as you go, so this goes by the host, not a ?flag
+const plTry=location.hostname.endsWith('.vercel.app');
+function drawFin(){const on=plTry?full():plOK&&full()&&spIds().length>0;fin.hidden=!on;document.body.classList.toggle('full',on);
   if(!plB.classList.contains('busy'))plB.innerHTML=`${SPM}${SPIN}<span>${plMade[spIds().join()]?'Open in Spotify':'Make a playlist'}</span>`}
 fetch('/api/playlist').then(r=>r.ok?r.json():null).then(d=>{plOK=!!d?.ready;drawFin()}).catch(()=>{});
 async function playlistGo(b){
@@ -851,7 +852,7 @@ hl.addEventListener('pointerdown',()=>shortLink(true));
 hl.addEventListener('click',()=>copied(hl));
 // Share opens the story card the way the crate opens a record; the bar is only its × meanwhile
 function openShare(recs){shortLink(true);document.body.classList.add('sharing');
-  Story.open({recs,name:name.trim(),colors:colors(),link:linkNow,onShare:count,playlist:(plOK||plTry)&&full()&&spIds().length?{icon:SPM,go:playlistGo}:null,
+  Story.open({recs,name:name.trim(),colors:colors(),link:linkNow,onShare:count,playlist:plTry?full():plOK&&full()&&spIds().length?{icon:SPM,go:playlistGo}:null,
     onClose:()=>{document.body.classList.remove('sharing');morph('icons');one.querySelector('[data-k=share]').focus({preventScroll:true})}});
   morph('shr')}
 one.addEventListener('click',async e=>{
