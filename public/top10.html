@@ -403,7 +403,7 @@ try{const q=new URLSearchParams(location.search),v=JSON.parse(localStorage.getIt
 <div class="pg" id="pg"><header class="hdr"><a class="logo" href="/" aria-label="Crate Dig"><svg aria-hidden="true"><use href="#mark"/></svg></a><button type="button" class="hl" id="hl" hidden><span class="ic" aria-hidden="true"><svg class="i1" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg><svg class="i2" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="tw"><span class="bone" aria-hidden="true"></span><span class="ad"></span><span class="ok" aria-hidden="true">Link copied</span></span></button></header><main class="t" id="mk">
   <section class="ask" id="ask" aria-labelledby="askH">
     <h2 id="askH">Your top 10 albums of 2026</h2>
-    <ol class="how"><li><b>1</b>Pick ten albums released in 2026</li><li><b>2</b>Sort them in ranked order</li><li><b>3</b>Share your list!</li></ol>
+    <ol class="how"><li><b>1</b>Pick ten albums from 2026</li><li><b>2</b>Sort them in ranked order</li><li><b>3</b>Share your list!</li></ol>
     <label class="lab" for="askN">Put your name on it</label>
     <input class="af" id="askN" maxlength="40" autocomplete="given-name" enterkeyhint="go" placeholder="Your name">
     <div class="go"><button type="button" class="st" id="askGo" aria-disabled="true">Start picking</button><button type="button" class="lk sk" id="askSkip">Don’t add my name</button></div>
@@ -549,13 +549,13 @@ const now=()=>($('#q')?.value||'').trim();
 // nothing out this year by that name: the same search without the year says why (user testing, 2026-12-02: people didn't know
 // the list only takes albums released in 2026). An album whose title fits what's typed is named with its year, else the artist
 async function miss(term){
-  const plain=`Nothing from ${YEAR} by that name. Only albums released in ${YEAR} go on the list.`;
+  const plain=`Nothing from ${YEAR} by that name.`;
   try{const all=rank(await V.search(term,{albums:true}),term),y=r=>String(r.year||'').slice(0,4),w=` ${fold(term)} `,has=x=>!!fold(x)&&w.includes(` ${fold(x)} `);
     // just an artist's name ("frank ocean") names the artist, even when some record is titled that too
     const t=!all.some(r=>fold(r.artist)===fold(term))&&all.find(r=>y(r)&&y(r)!==YEAR&&has(r.title));
-    if(t)return `<b>${esc(t.title)}</b> came out in ${esc(y(t))}. Only albums released in ${YEAR} go on the list.`;
+    if(t)return `<b>${esc(t.title)}</b> is from ${esc(y(t))}. ${YEAR} albums only.`;
     const a=all.find(r=>y(r)&&y(r)!==YEAR&&has(r.artist));
-    if(a)return `Nothing by <b>${esc(a.artist)}</b> came out in ${YEAR}. Only this year’s albums go on the list.`;
+    if(a)return `No ${YEAR} album from <b>${esc(a.artist)}</b>.`;
   }catch{}
   return esc(plain);
 }
