@@ -1,11 +1,10 @@
-// Story cards for a 2026 top 10 (Casey's picks, 2026-12-01, from the story sheet: cards A and C, swipe to pick (S4) with a Story/Link switch (S2)).
+// The story card for a 2026 top 10 (Casey's picks, 2026-12-01 and 12-02: the list card, one option, laid out like the crate's open record).
 // Instagram, TikTok and Snapchat take no links from a web page, only a picture handed to the phone's own share sheet. So Share in the maker opens
-// the cards the way the crate opens a record (its LP view): two 1080×1920 pictures drawn here on canvases, A the list and C the covers five by two
-// (I, the spines, was dropped after a try), each shown as the record with its details beside it. Swipe between them, turn one over to its link.
-// Share hands the picture facing you alone to the share sheet (navigator.share with files); a browser that can't share pictures saves it instead.
-// The pictures are drawn as the view opens, because Safari only opens the share sheet straight after a tap: nothing is fetched once Share is pressed.
-// Covers load with crossOrigin (Spotify and Apple send CORS headers); one that can't be read is a soft square. Crate Dig sits bottom left on each.
-// Story.open({recs, name, colors:{bg,fg,n}, link:()=>Promise<url>, og:'/og/2026?…', title, onShare(), onClose()}), Story.close()
+// one 1080×1920 picture of the list, drawn here on a canvas, shown as the record with its details beside it. Share hands the picture alone to the
+// share sheet (navigator.share with files); a browser that can't share pictures saves it instead. The picture is drawn as the view opens, because
+// Safari only opens the share sheet straight after a tap: nothing is fetched once Share is pressed.
+// Covers load with crossOrigin (Spotify and Apple send CORS headers); one that can't be read is a soft square. Crate Dig sits bottom left.
+// Story.open({recs, name, colors:{bg,fg,n}, link:()=>Promise<url>, onShare(), onClose()}), Story.close(), Story.draw(o) → Promise<[Blob]>
 (function(){
 'use strict';
 const W=1080,H=1920,P=96;
@@ -35,13 +34,9 @@ const CARDS={
     x.fillStyle=c.n;x.font=`600 44px ${FONT}`;x.textAlign='right';x.fillText(String(i+1),P+62,y+62);x.textAlign='left';
     cover(x,o.ims[i],P+88,y+7,82,c.soft);const tx=P+88+82+26,tw=W-P-tx;
     x.fillStyle=c.fg;x.font=`600 37px ${FONT}`;x.fillText(fit(x,r.title,tw),tx,y+44);x.fillStyle=c.mu;x.font=`500 30px ${FONT}`;x.fillText(fit(x,r.artist,tw),tx,y+82)});
-    foot(x,c,o,1500)},
-  // C, the covers: the link card's grid stood up, five by two from edge to edge, no numbers
-  wall(x,c,o){const t=560;head(x,c,o,t,'center',112);const g=t+260,s=W/5;
-    for(let i=0;i<10;i++)cover(x,o.ims[i]||null,(i%5)*s,g+Math.floor(i/5)*s,s,i<o.recs.length?c.soft:c.soft2,0);
     foot(x,c,o,1500)}
 };
-const ORDER=['list','wall'],NAMES={list:'The list',wall:'The covers'};
+const ORDER=['list'];
 
 const pal=cl=>({bg:cl.bg,fg:cl.fg,n:cl.n||cl.fg,mu:mix(cl.fg,cl.bg,.7),soft:mix(cl.fg,cl.bg,.12),soft2:mix(cl.fg,cl.bg,.06)});
 function paint(cv,k,o,c){const x=cv.getContext('2d');x.fillStyle=c.bg;x.fillRect(0,0,W,H);try{CARDS[k](x,c,o)}catch(e){console.warn(e)}}
@@ -49,13 +44,11 @@ function paint(cv,k,o,c){const x=cv.getContext('2d');x.fillStyle=c.bg;x.fillRect
 async function draw(o){const c=pal(o.colors);try{await document.fonts?.ready}catch{}
   return Promise.all(ORDER.map(k=>new Promise(res=>{const cv=document.createElement('canvas');cv.width=W;cv.height=H;paint(cv,k,o,c);cv.toBlob(res,'image/png')})))}
 
-// ---- the view: the crate's open record (LP view), with a story card for the record ----
-// On a phone the card sits on top and its details under it (name, who, which card, Share and the link); on a laptop the pair is centered,
-// card left, details right. The other card waits as a sliver at the edge of the screen, level with this one, and comes in with your finger:
-// sweep sideways anywhere but on the card, tap the sliver, or the arrow keys. The card itself turns over like a sleeve: drag it round or tap
-// it, and its back is the link preview. Share shares what faces you: the picture on the front, the link on the back.
+// ---- the view: one card, laid out like the crate's open record (LP view) ----
+// On a phone the card sits on top with its details under it; on a laptop the pair is centered, card left, details right. One picture, one Share,
+// and a copy-link circle beside it, where a record has Play. Nothing to pick, swipe or turn over (Casey, 2026-12-02: one option, no flips).
 const CSS=`
-.sv{position:fixed;inset:0;z-index:calc(var(--z-bar) - 1);background:var(--bg);overflow:hidden auto;overscroll-behavior:none;scrollbar-width:none;opacity:0;transition:opacity .45s ease-out;touch-action:pan-y pinch-zoom;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.sv{position:fixed;inset:0;z-index:calc(var(--z-bar) - 1);background:var(--bg);overflow:hidden auto;overscroll-behavior:none;scrollbar-width:none;opacity:0;transition:opacity .45s ease-out;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .sv::-webkit-scrollbar{display:none}
 .sv.in{opacity:1}
 .sv.out{opacity:0;transition:opacity .2s var(--out)}
@@ -66,25 +59,15 @@ const CSS=`
 @media(hover:hover){.sv-x:hover{background:var(--hov)}}
 .sv-x:focus-visible,.sv button:focus-visible{outline:1px solid var(--ring);outline-offset:2px}
 .sv-pg{min-height:100%;display:grid;place-items:center;padding:calc(env(safe-area-inset-top) + 80px) 24px 80px;box-sizing:border-box}
-.sv-g{position:relative;display:flex;align-items:center;justify-content:center;gap:48px}
-.sv-st{position:relative;width:var(--cw);height:var(--ch);flex:none;perspective:2200px;opacity:0;transform:translateY(28px) scale(.96);transition:transform .2s,opacity .2s}
+.sv-g{display:flex;align-items:center;justify-content:center;gap:48px}
+.sv-st{position:relative;width:var(--cw);height:var(--ch);flex:none;border-radius:var(--r-cover);overflow:hidden;box-shadow:var(--rest);background:var(--soft);opacity:0;transform:translateY(28px) scale(.96);transition:transform .2s,opacity .2s}
 .sv.in .sv-st{opacity:1;transform:none;transition:transform .85s var(--ease),opacity .4s}
-.sv-c{position:absolute;inset:0;transform-style:preserve-3d;cursor:grab;touch-action:none}
-.sv-c.side{cursor:pointer}
-.sv-f,.sv-b{position:absolute;inset:0;border-radius:var(--r-cover);overflow:hidden;box-shadow:var(--rest);background:var(--soft)}
-.sv-f canvas{display:block;width:100%;height:100%}
+.sv-st canvas{display:block;width:100%;height:100%}
 .sv-lt{position:absolute;inset:0;pointer-events:none;opacity:var(--light);background:radial-gradient(60% 40% at var(--lx,22%) var(--ly,14%),rgba(255,255,255,.2),rgba(255,255,255,0) 70%)}
-.sv-b{transform:rotateY(180deg);background:var(--bg);box-shadow:0 0 0 1px var(--line),var(--rest);display:flex;flex-direction:column;justify-content:center;gap:5%;padding:0 8%}
-.sv-b img{display:block;width:100%;aspect-ratio:1200/630;object-fit:cover;border-radius:3px;background:var(--soft)}
-.sv-b b{display:block;font-size:clamp(13px,calc(var(--cw)/15),var(--fs-5));font-weight:500;letter-spacing:-.015em;line-height:1.2;color:var(--fg);overflow-wrap:anywhere}
-.sv-b span{display:block;margin-top:6px;font-size:clamp(11px,calc(var(--cw)/24),var(--fs-3));color:var(--t2);overflow-wrap:anywhere}
-.sv-b .mk{position:absolute;left:8%;bottom:5.5%;display:flex;align-items:center;gap:8px;font-weight:var(--w-name);font-size:clamp(11px,calc(var(--cw)/24),var(--fs-3));color:var(--fg)}
-.sv-b .mk svg{width:1.35em;height:1.35em;fill:currentColor}
 .sv-i{width:360px;flex:none;opacity:0;transform:translateX(-30%) scale(.96);transition:transform .2s,opacity .2s}
 .sv.in .sv-i{opacity:1;transform:none;transition:transform .85s var(--ease) .1s,opacity .4s .1s}
 .sv-i h2{margin:0;font-size:var(--fs-6);font-weight:500;letter-spacing:-.02em;line-height:1.1;text-wrap:balance;color:var(--fg)}
 .sv-by{margin:6px 0 0;font-size:var(--fs-4);color:var(--m);overflow-wrap:anywhere}
-.sv-fa{margin:18px 0 0;font-size:var(--fs-3);color:var(--t2);min-height:1.4em;transition:opacity .2s}
 .sv-row{display:flex;align-items:center;gap:10px;margin-top:28px}
 .sv-go{all:unset;box-sizing:border-box;cursor:pointer;height:46px;padding:0 22px 0 18px;border-radius:var(--r-pill);background:var(--fg);color:var(--on-fg);display:inline-flex;align-items:center;gap:8px;font-size:var(--fs-4);font-weight:500;white-space:nowrap;transition:transform .35s var(--ease),opacity .25s}
 .sv-go svg,.sv-cp svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
@@ -93,11 +76,6 @@ const CSS=`
 .sv-cp{all:unset;box-sizing:border-box;cursor:pointer;width:46px;height:46px;border-radius:50%;border:1px solid var(--line2);display:grid;place-items:center;color:var(--fg);transition:transform .35s var(--ease),background-color .2s}
 .sv-cp:active{transform:scale(.92)}
 @media(hover:hover){.sv-cp:hover{background:var(--hov)}.sv-go:hover{transform:scale(1.02)}}
-.sv-pk{position:absolute;z-index:1;width:var(--cw);height:var(--ch);cursor:pointer;border-radius:var(--r-cover);overflow:hidden;opacity:.9;transition:opacity .3s}
-.sv-pk canvas{display:block;width:100%;height:100%}
-.sv-pk[hidden]{display:none}
-.sv-tip{position:fixed;z-index:3;left:0;top:0;padding:8px 12px;border-radius:var(--r-in);background:var(--glass);border:1px solid var(--line);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);font-size:var(--fs-2);color:var(--fg);pointer-events:none;opacity:0;transform:translate(-50%,-100%) translateY(4px);transition:opacity .12s,transform 0s .12s}
-.sv-tip.on{opacity:1;transform:translate(-50%,-100%);transition:opacity .2s,transform .45s var(--ease)}
 @media(max-width:1040px){.sv-g{flex-direction:column;gap:32px}.sv-i{width:var(--cw);transform:translateY(-30%) scale(.96)}}
 @media(max-width:700px){
   .sv-pg{display:block;padding:calc(env(safe-area-inset-top) + 64px) 0 calc(env(safe-area-inset-bottom) + 120px)}
@@ -105,14 +83,12 @@ const CSS=`
   .sv-x{display:none}
   .sv-i{width:auto;padding:0 24px}
   .sv-i h2{font-size:var(--fs-5)}
-  .sv-fa{margin-top:12px}
   .sv-row{margin-top:20px}
 }
 @media(prefers-reduced-motion:reduce){.sv,.sv-st,.sv-i,.sv.in .sv-st,.sv.in .sv-i{transition:opacity .2s;transform:none}}
 `;
 let st=null;
 const reduce=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
-const fine=()=>matchMedia('(hover:hover) and (pointer:fine)').matches;
 const phone=()=>matchMedia('(max-width:700px)').matches;
 function canFiles(){try{return !!(navigator.canShare&&navigator.canShare({files:[new File([new Blob(['x'],{type:'image/png'})],'x.png',{type:'image/png'})]}))}catch{return false}}
 const MARKSVG=`<svg viewBox="0 0 350 350" aria-hidden="true">${MARK.map(d=>`<path fill-rule="evenodd" d="${d}"/>`).join('')}</svg>`;
@@ -121,9 +97,6 @@ const I={share:'<path d="M12 3.5v11M8 7.5l4-4 4 4M7 11H6.5A1.5 1.5 0 0 0 5 12.5v
   dl:'<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/>',link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
   check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',x:'<path d="M7 7l10 10M17 7L7 17"/>'};
 const svg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>`;
-const FACTS={list:'The list, for your story',wall:'The covers, for your story'};
-// the sleeve's spring and pose, as the crate's open record has them (SK, SC, REST and TILT in public/index.html)
-const SK=190,SC=24;
 
 function open(o){
   if(st)return;
@@ -131,96 +104,48 @@ function open(o){
   const c=pal(o.colors),v=document.createElement('div');v.className='sv';v.setAttribute('role','dialog');v.setAttribute('aria-modal','true');v.setAttribute('aria-labelledby','svT');v.tabIndex=-1;
   v.innerHTML=`<a class="sv-mk" href="/" aria-label="Crate Dig">${MARKSVG}</a><button class="sv-x" type="button" aria-label="Close">${svg('x')}</button>
   <div class="sv-pg"><div class="sv-g">
-  ${ORDER.map((k,i)=>`<div class="sv-pk" data-i="${i}" aria-hidden="true" hidden><canvas width="${W}" height="${H}"></canvas></div>`).join('')}
-    <div class="sv-st">${ORDER.map((k,i)=>`<div class="sv-c" data-i="${i}" role="button" tabindex="${i?-1:0}" aria-label="Turn the card over"><div class="sv-f"><canvas width="${W}" height="${H}"></canvas><div class="sv-lt"></div></div><div class="sv-b" style="visibility:hidden"><img alt="" src="${escH(o.og)}" onerror="this.remove()"><div><b>${escH(o.title||'')}</b><span class="sv-u"></span></div><span class="mk">${MARKSVG}Crate Dig</span></div></div>`).join('')}</div>
-    <div class="sv-i"><h2 id="svT">My 2026 top 10</h2>${o.name?`<p class="sv-by">by ${escH(o.name)}</p>`:''}<p class="sv-fa"></p>
+    <div class="sv-st"><canvas width="${W}" height="${H}" role="img" aria-label="Your top 10 as a picture"></canvas><div class="sv-lt"></div></div>
+    <div class="sv-i"><h2 id="svT">My 2026 top 10</h2>${o.name?`<p class="sv-by">by ${escH(o.name)}</p>`:''}
       <div class="sv-row"><button type="button" class="sv-go" aria-disabled="true"></button><button type="button" class="sv-cp" aria-label="Copy link">${svg('link')}</button></div></div>
-  </div></div><div class="sv-tip" aria-hidden="true">Turn the card over</div>`;
+  </div></div>`;
   document.body.appendChild(v);
-  const stage=v.querySelector('.sv-st'),cards=[...v.querySelectorAll('.sv-c')],cvs=[...v.querySelectorAll('.sv-c canvas')],pks=[...v.querySelectorAll('.sv-pk')],pcv=pks.map(p=>p.querySelector('canvas'));
-  const go=v.querySelector('.sv-go'),fa=v.querySelector('.sv-fa'),tip=v.querySelector('.sv-tip');
-  const rest=()=>phone()?{ry:0,rx:0}:{ry:-3,rx:-1};
-  st={v,o,c,i:0,pos:0,pv:0,to:0,files:canFiles(),blobs:[],sl:ORDER.map(()=>({ry:rest().ry,rx:rest().rx,vy:0,vx:0,ty:rest().ry,tx:rest().rx})),raf:0,t:0};
-  // sizes: on a phone the card is as tall as leaves its name and Share in view; on a laptop as tall as the screen allows beside its details
-  const size=()=>{let ch;if(phone()){const info=v.querySelector('.sv-i').offsetHeight;ch=Math.max(220,Math.min((innerWidth-48)*16/9,innerHeight-env('top')-env('bottom')-64-24-info-100))}else ch=Math.max(300,Math.min(innerHeight-200,780));
-    const cw=Math.round(ch*9/16);ch=Math.round(cw*16/9);v.style.setProperty('--cw',cw+'px');v.style.setProperty('--ch',ch+'px');st.cw=cw;st.ch=ch;placePeeks()};
+  const stage=v.querySelector('.sv-st'),cv=v.querySelector('canvas'),go=v.querySelector('.sv-go'),cp=v.querySelector('.sv-cp');
+  st={v,o,files:canFiles(),blob:null,lx:22,ly:14,tx:22,ty:14,vx:0,vy:0,raf:0};
+  // the card's size: on a phone as tall as leaves the name and Share above the bar; on a laptop as tall as the screen allows beside them
   const env=k=>{const t=document.createElement('div');t.style.cssText=`position:fixed;top:env(safe-area-inset-${k})`;document.body.appendChild(t);const y=parseFloat(getComputedStyle(t).top)||0;t.remove();return y};
-  // the slivers: the other cards at the screen's edges, level with this one (14px on a phone, 28 on a laptop)
-  // the slivers: the other cards at the screen's edges, level with this one (14px on a phone, 28 on a laptop); they ride in the page so they scroll with it
-  function placePeeks(){const g=stage.parentElement.getBoundingClientRect(),sl=phone()?14:28,left=stage.offsetLeft;st.off=innerWidth-sl-(g.left+left);st.offL=g.left+left+st.cw-sl;
-    pks.forEach((p,i)=>{const d=i-st.to;p.hidden=Math.abs(d)!==1;p.style.top=stage.offsetTop+'px';p.style.left=(d<0?sl-st.cw-g.left:innerWidth-sl-g.left)+'px'})}
-  // each card's place: the one you're on in the middle, the others off to the sides, sliding with the finger
-  function place(){const off=st.off||innerWidth;cards.forEach((e,i)=>{const d=i-st.pos,s=st.sl[i];
-    e.style.transform=`translate3d(${(d*(d<0?st.offL||off:off)).toFixed(1)}px,0,0) rotateX(${s.rx.toFixed(2)}deg) rotateY(${s.ry.toFixed(2)}deg)`;
-    e.style.visibility=Math.abs(d)>=1?'hidden':'';
-    const back=Math.cos(s.ry*Math.PI/180)<0;e.firstElementChild.style.visibility=back?'hidden':'';e.lastElementChild.style.visibility=back?'':'hidden'});
-    pks.forEach(p=>p.style.opacity=String(Math.max(0,.9-Math.abs(st.pos-st.to)*3)))}
-  function tick(t){st.raf=0;const dt=st.t?Math.min(.032,(t-st.t)/1000):1/60;st.t=t;let busy=false;
-    if(!st.sliding){if(reduce()){st.pos=st.to;st.pv=0}else{st.pv+=(-170*(st.pos-st.to)-26*st.pv)*dt;st.pos+=st.pv*dt;if(Math.abs(st.pos-st.to)<.0005&&Math.abs(st.pv)<.002){st.pos=st.to;st.pv=0}else busy=true}}
-    st.sl.forEach((s,i)=>{if(st.turning===i)return;if(reduce()){s.ry=s.ty;s.rx=s.tx;s.vy=s.vx=0;return}
-      s.vy+=(-SK*(s.ry-s.ty)-SC*s.vy)*dt;s.ry+=s.vy*dt;s.vx+=(-SK*(s.rx-s.tx)-SC*s.vx)*dt;s.rx+=s.vx*dt;
-      if(Math.abs(s.ry-s.ty)<.02&&Math.abs(s.vy)<.05&&Math.abs(s.rx-s.tx)<.02&&Math.abs(s.vx)<.05){s.ry=s.ty;s.rx=s.tx;s.vy=s.vx=0}else busy=true});
-    place();if(busy)st.raf=requestAnimationFrame(tick);else{st.t=0}}
-  const run=()=>{if(!st.raf)st.raf=requestAnimationFrame(tick)};st.run=run;
-  const facing=()=>Math.cos(st.sl[st.to].ry*Math.PI/180)<0?'link':'story';
-  function label(){const link=facing()==='link',save=!link&&!st.files;go.innerHTML=`${svg(save?'dl':'share')}<span>${link?'Share link':save?'Save image':'Share'}</span>`;
-    go.setAttribute('aria-disabled',String(!link&&!st.blobs[st.to]));fa.textContent=link?'The link, for anywhere':FACTS[ORDER[st.to]]}
-  st.label=label;
-  function show(i){i=Math.max(0,Math.min(ORDER.length-1,i));if(i===st.to){run();return}st.to=i;cards.forEach((e,j)=>e.tabIndex=j===i?0:-1);placePeeks();label();run()}
-  const turn=i=>{const s=st.sl[i],r=rest();s.ty=r.ry+180*Math.round((s.ty-r.ry)/180)+180;s.tx=r.rx;run();setTimeout(label,160)};
-  // the card: drag it round to turn it (it follows your hand exactly), let go and it settles face on, or turned; a tap turns it
-  let cd=null;
-  stage.addEventListener('pointerdown',e=>{if(!e.isPrimary)return;const el=e.target.closest('.sv-c');if(!el)return;const i=+el.dataset.i;if(i!==st.to)return;
-    const s=st.sl[i];cd={i,x:e.clientX,y:e.clientY,ry:s.ry,lt:performance.now(),moved:false};st.turning=i;s.vy=0;el.setPointerCapture?.(e.pointerId)});
-  stage.addEventListener('pointermove',e=>{const f=cards[st.to].getBoundingClientRect();if(f.width){cards[st.to].style.setProperty('--lx',((e.clientX-f.left)/f.width*100).toFixed(1)+'%');cards[st.to].style.setProperty('--ly',((e.clientY-f.top)/f.height*100).toFixed(1)+'%')}
-    if(fine()&&!cd){tip.style.left=e.clientX+'px';tip.style.top=(e.clientY-14)+'px';tip.classList.add('on')}
-    if(!cd)return;const dx=e.clientX-cd.x;if(Math.abs(dx)>4||Math.abs(e.clientY-cd.y)>4)cd.moved=true;
-    const s=st.sl[cd.i],now=performance.now(),y=cd.ry+dx*.6;s.vy=.6*s.vy+.4*(y-s.ry)/Math.max(.008,(now-cd.lt)/1000);cd.lt=now;s.ry=y;place()});
-  stage.addEventListener('pointerleave',()=>tip.classList.remove('on'));
-  const cardUp=()=>{if(!cd)return;const s=st.sl[cd.i],r=rest();st.turning=null;tip.classList.remove('on');
-    if(!cd.moved){s.vy=0;s.ty=r.ry+180*Math.round((s.ry-r.ry)/180)+180}else s.ty=r.ry+180*Math.round((s.ry+s.vy*.12-r.ry)/180);
-    s.tx=r.rx;cd=null;run();setTimeout(label,160)};
-  stage.addEventListener('pointerup',cardUp);stage.addEventListener('pointercancel',cardUp);
-  cards.forEach((e,i)=>e.addEventListener('keydown',k=>{if(k.key==='Enter'||k.key===' '){k.preventDefault();turn(i)}}));
-  // sideways anywhere else: the cards slide with the finger and settle on the one the flick was heading for
-  let sw=null;
-  v.addEventListener('pointerdown',e=>{if(!e.isPrimary||e.target.closest('.sv-c,button,a,.sv-pk'))return;sw={x:e.clientX,y:e.clientY,p:st.to,ax:null,last:[[e.timeStamp,e.clientX]]}});
-  v.addEventListener('pointermove',e=>{if(!sw)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y;
-    if(!sw.ax){if(Math.abs(dx)<8&&Math.abs(dy)<8)return;sw.ax=Math.abs(dx)>Math.abs(dy)?'x':'y';if(sw.ax==='x'){st.sliding=true;v.setPointerCapture?.(e.pointerId)}}
-    if(sw.ax!=='x')return;let p=sw.p-dx/(st.off||innerWidth);const max=ORDER.length-1;if(p<0)p=p/4;else if(p>max)p=max+(p-max)/4;st.pos=p;sw.last.push([e.timeStamp,e.clientX]);if(sw.last.length>5)sw.last.shift();place()});
-  const swUp=()=>{if(!sw)return;const was=sw;sw=null;if(was.ax!=='x')return;st.sliding=false;
-    const [t0,xa]=was.last[0],[t1,xb]=was.last[was.last.length-1],vx=t1>t0?(xb-xa)/(t1-t0):0;
-    const off=st.off||innerWidth,to=Math.round(st.pos-vx*200/off);st.pv=-vx*1000/off;show(to);run()};
-  v.addEventListener('pointerup',swUp);v.addEventListener('pointercancel',swUp);
-  pks.forEach(p=>p.addEventListener('click',()=>show(+p.dataset.i)));
+  const size=()=>{let ch;if(phone()){const info=v.querySelector('.sv-i').offsetHeight;ch=Math.max(220,Math.min((innerWidth-48)*16/9,innerHeight-env('top')-env('bottom')-64-24-info-100))}else ch=Math.max(300,Math.min(innerHeight-200,780));
+    const cw=Math.round(ch*9/16);ch=Math.round(cw*16/9);v.style.setProperty('--cw',cw+'px');v.style.setProperty('--ch',ch+'px')};
+  // the lamp: on a laptop the light on the card follows the mouse on a soft spring, as it does on a record
+  const tick=t=>{st.raf=0;const dt=1/60;st.vx+=(-160*(st.lx-st.tx)-24*st.vx)*dt;st.lx+=st.vx*dt;st.vy+=(-160*(st.ly-st.ty)-24*st.vy)*dt;st.ly+=st.vy*dt;
+    stage.style.setProperty('--lx',st.lx.toFixed(1)+'%');stage.style.setProperty('--ly',st.ly.toFixed(1)+'%');
+    if(Math.abs(st.lx-st.tx)+Math.abs(st.ly-st.ty)>.1||Math.abs(st.vx)+Math.abs(st.vy)>.1)st.raf=requestAnimationFrame(tick)};
+  if(matchMedia('(hover:hover) and (pointer:fine)').matches&&!reduce())v.addEventListener('pointermove',e=>{const r=stage.getBoundingClientRect();if(!r.width)return;
+    st.tx=Math.max(-20,Math.min(120,(e.clientX-r.left)/r.width*100));st.ty=Math.max(-20,Math.min(120,(e.clientY-r.top)/r.height*100));if(!st.raf)st.raf=requestAnimationFrame(tick)});
   v.querySelector('.sv-x').addEventListener('click',close);
-  st.key=e=>{if(e.key==='Escape'){e.preventDefault();close()}else if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&!e.target.closest?.('input')){e.preventDefault();show(st.to+(e.key==='ArrowLeft'?-1:1))}};
-  document.addEventListener('keydown',st.key);
-  // Share: what faces you. The picture alone (a link riding along makes some apps drop one or the other; its address is printed on it), or the link
-  go.addEventListener('click',async()=>{if(go.getAttribute('aria-disabled')==='true')return;o.onShare?.();
-    if(facing()==='link'){const url=await o.link();if(navigator.share){try{await navigator.share({title:o.title,url})}catch{}}else copy(url);return}
-    const b=st.blobs[st.to],name=`my-2026-top-10-${ORDER[st.to]==='list'?'list':'covers'}.png`;
-    if(st.files){try{await navigator.share({files:[new File([b],name,{type:'image/png'})]})}catch{}return}
-    const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
+  st.key=e=>{if(e.key==='Escape'){e.preventDefault();close()}};document.addEventListener('keydown',st.key);
+  const label=()=>{go.innerHTML=st.files?`${svg('share')}<span>Share</span>`:`${svg('dl')}<span>Save image</span>`;go.setAttribute('aria-disabled',String(!st.blob))};
+  // Share: the picture alone (a link riding along makes some apps drop one or the other; the address is printed on it). Without picture sharing it saves.
+  go.addEventListener('click',async()=>{if(!st.blob)return;o.onShare?.();const name='my-2026-top-10.png';
+    if(st.files){try{await navigator.share({files:[new File([st.blob],name,{type:'image/png'})]})}catch{}return}
+    const u=URL.createObjectURL(st.blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
     go.innerHTML=`${svg('check')}<span>Saved</span>`;setTimeout(label,1600)});
-  const cp=v.querySelector('.sv-cp');cp.addEventListener('click',()=>{o.onShare?.();copy()});
   // Safari only lets the clipboard be written during the tap, so the link goes in as a promise there
-  async function copy(known){const p=known?Promise.resolve(known):o.link();
+  cp.addEventListener('click',async()=>{o.onShare?.();const p=o.link();
     try{if(window.ClipboardItem&&navigator.clipboard?.write)await navigator.clipboard.write([new ClipboardItem({'text/plain':p.then(u=>new Blob([u],{type:'text/plain'}))})]);else await navigator.clipboard.writeText(await p)}
     catch{try{await navigator.clipboard.writeText(await p)}catch{return}}
-    cp.innerHTML=svg('check');cp.setAttribute('aria-label','Link copied');setTimeout(()=>{cp.innerHTML=svg('link');cp.setAttribute('aria-label','Copy link')},1600)}
-  st.ro=new ResizeObserver(()=>{size();place()});st.ro.observe(document.documentElement);size();place();label();
+    cp.innerHTML=svg('check');cp.setAttribute('aria-label','Link copied');setTimeout(()=>{cp.innerHTML=svg('link');cp.setAttribute('aria-label','Copy link')},1600)});
+  st.ro=new ResizeObserver(size);st.ro.observe(document.documentElement);size();label();
   requestAnimationFrame(()=>requestAnimationFrame(()=>{v.classList.add('in');v.focus({preventScroll:true})}));
-  // draw now, covers or not, then again as covers arrive; the pictures to share are made from the last drawing
+  // draw now, covers or not, then again as covers arrive; the picture to share is made from the last drawing, ready before Share is pressed
   const recs=o.recs.slice(0,10),ims=new Array(recs.length).fill(null);let url='';
-  const render=()=>{if(st?.v!==v)return;ORDER.forEach((k,i)=>{paint(cvs[i],k,{...o,recs,ims,url},c);pcv[i].getContext('2d').drawImage(cvs[i],0,0)})};
+  const render=()=>{if(st?.v===v)paint(cv,'list',{...o,recs,ims,url},c)};
   render();
   const loads=recs.map((r,i)=>load(r).then(im=>{ims[i]=im;render()}));
   const linkP=Promise.race([o.link(),new Promise(r=>setTimeout(()=>r(''),1500))]).catch(()=>'').then(u=>{
     // a short link prints whole; a long one (the short link didn't come back) prints as the maker's address
-    url=!u?'':/\?/.test(u)?location.host+'/2026':String(u).replace(/^https?:\/\//,'');v.querySelectorAll('.sv-u').forEach(e=>e.textContent=url);render()});
+    url=!u?'':/\?/.test(u)?location.host+'/2026':String(u).replace(/^https?:\/\//,'');render()});
   Promise.all([...loads,linkP,document.fonts?.ready]).then(()=>{if(st?.v!==v)return;render();
-    return Promise.all(cvs.map(cv=>new Promise(r=>cv.toBlob(r,'image/png')))).then(b=>{if(st?.v===v){st.blobs=b;label()}})});
+    cv.toBlob(b=>{if(st?.v===v){st.blob=b;label()}},'image/png')});
 }
 function close(){if(!st||st.closing)return;const s=st;s.closing=true;document.removeEventListener('keydown',s.key);s.ro.disconnect();
   s.v.classList.remove('in');s.v.classList.add('out');s.v.style.pointerEvents='none';

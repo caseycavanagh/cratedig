@@ -257,7 +257,7 @@ h1{overflow-wrap:anywhere}
 @media(hover:hover){.cols .x:hover{color:var(--fg);background:var(--hov)}}
 .cols .x:focus-visible{outline:1px solid var(--ring);outline-offset:-2px}
 .cols .x svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
-/* Share: the cards open like a record in the crate (public/vinyl/story.js); on a phone the bar is just its × meanwhile, on a laptop the view has its own × */
+/* Share: the story card opens like a record in the crate (public/vinyl/story.js); on a phone the bar is just its × meanwhile, on a laptop the view has its own × */
 .shr{padding:0 5px}
 body.sharing .dock::before{opacity:0}
 @media(min-width:701px){body.sharing .dock{opacity:0;pointer-events:none;visibility:hidden}}
@@ -782,9 +782,9 @@ async function copied(from){count();const p=linkNow();
 let hlT=0;
 hl.addEventListener('pointerdown',()=>shortLink(true));
 hl.addEventListener('click',()=>copied(hl));
-// Share opens the cards the way the crate opens a record; the bar is only its × meanwhile
+// Share opens the story card the way the crate opens a record; the bar is only its × meanwhile
 function openShare(recs){shortLink(true);document.body.classList.add('sharing');
-  Story.open({recs,name:name.trim(),colors:colors(),link:linkNow,og:'/og/2026'+new URL(link()).search,title:whose(),onShare:count,
+  Story.open({recs,name:name.trim(),colors:colors(),link:linkNow,onShare:count,
     onClose:()=>{document.body.classList.remove('sharing');morph('icons');one.querySelector('[data-k=share]').focus({preventScroll:true})}});
   morph('shr')}
 one.addEventListener('click',async e=>{
@@ -792,7 +792,7 @@ one.addEventListener('click',async e=>{
   if(k==='col'){morph('cols');cols.querySelector('.dot[aria-pressed=true]')?.focus({preventScroll:true});return}
   if(k==='close'){morph('icons');one.querySelector('[data-k=col]').focus({preventScroll:true});return}
   if(k==='copy'){copied();return}
-  // Share: the story cards open like a record (public/vinyl/story.js)
+  // Share: the story card opens like a record (public/vinyl/story.js)
   if(k==='share'){const recs=filled().filter(r=>r.src!=='w');
     if(!recs.length||!window.Story){if(navigator.share){count();const url=await linkNow();try{await navigator.share({title:whose(),url})}catch{}}else copied();return}
     openShare(recs);return}
