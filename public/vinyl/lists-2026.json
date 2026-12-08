@@ -230,6 +230,676 @@
       ]
     },
     {
+      "id": "npr",
+      "name": "NPR",
+      "title": "NPR Music’s 26 best albums of 2026",
+      "url": "https://www.npr.org/2026/12/07/nx-s1-6060297/npr-music-26-best-albums-2026",
+      "asOf": "2026-12-07",
+      "records": [
+        {
+          "rank": 1,
+          "artist": "Phoebe Bridgers",
+          "title": "Lost Weekend"
+        },
+        {
+          "rank": 2,
+          "artist": "Isaiah Rashad",
+          "title": "IT'S BEEN AWFUL"
+        },
+        {
+          "rank": 3,
+          "artist": "Josh Johnson",
+          "title": "Animative"
+        },
+        {
+          "rank": 4,
+          "artist": "GENA",
+          "title": "The Pleasure is Yours"
+        },
+        {
+          "rank": 5,
+          "artist": "underscores",
+          "title": "U"
+        },
+        {
+          "rank": 6,
+          "artist": "L'Rain",
+          "title": "fata morgana"
+        },
+        {
+          "rank": 7,
+          "artist": "Olivia Rodrigo",
+          "title": "you seem pretty sad for a girl so in love"
+        },
+        {
+          "rank": 8,
+          "artist": "Tiffany Day",
+          "title": "HALO"
+        },
+        {
+          "rank": 9,
+          "artist": "Cécile McLorin Salvant",
+          "title": "With Every Breath I Take"
+        },
+        {
+          "rank": 10,
+          "artist": "Rincon Sapiência",
+          "title": "Um Corpo Preto"
+        },
+        {
+          "rank": 11,
+          "artist": "Aldous Harding",
+          "title": "Train on the Island"
+        },
+        {
+          "rank": 12,
+          "artist": "Armand Hammer",
+          "title": "Snakes & Ladders"
+        },
+        {
+          "rank": 13,
+          "artist": "Tinashe",
+          "title": "Popstar"
+        },
+        {
+          "rank": 14,
+          "artist": "Criolo, Amaro Freitas, Dino D'Santiago",
+          "title": "Criolo Amaro e Dino"
+        },
+        {
+          "rank": 15,
+          "artist": "Fabiano do Nascimento & Vittor Santos e Orquestra",
+          "title": "Vila"
+        },
+        {
+          "rank": 16,
+          "artist": "Willi Carlisle",
+          "title": "The Universal Bubba"
+        },
+        {
+          "rank": 17,
+          "artist": "Beth Taylor",
+          "title": "The Deeps Have Music"
+        },
+        {
+          "rank": 18,
+          "artist": "Lawrence Matthews",
+          "title": "Why Not You, Brother?"
+        },
+        {
+          "rank": 19,
+          "artist": "Mandy, Indiana",
+          "title": "URGH"
+        },
+        {
+          "rank": 20,
+          "artist": "Jason Moran",
+          "title": "Jason Moran plays Duke Ellington"
+        },
+        {
+          "rank": 21,
+          "artist": "Vince Staples",
+          "title": "Cry Baby"
+        },
+        {
+          "rank": 22,
+          "artist": "Westside Cowboy",
+          "title": "It Goes On"
+        },
+        {
+          "rank": 23,
+          "artist": "Balming Tiger",
+          "title": "Gongbu"
+        },
+        {
+          "rank": 24,
+          "artist": "Fontaines D.C.",
+          "title": "Dopamine Chamber"
+        },
+        {
+          "rank": 25,
+          "artist": "Metropolis Ensemble, Erik Hall and Sandbox Percussion",
+          "title": "Canto Ostinato"
+        }
+      ]
+    },
+    {
+      "id": "rollingstone",
+      "name": "Rolling Stone",
+      "title": "Rolling Stone’s 100 best albums of 2026",
+      "url": "https://www.rollingstone.com/music/music-lists/best-albums-of-2026-1235656512/",
+      "asOf": "2026-12-08",
+      "records": [
+        {
+          "rank": 1,
+          "artist": "Olivia Rodrigo",
+          "title": "you seem pretty sad for a girl so in love"
+        },
+        {
+          "rank": 2,
+          "artist": "Tinashe",
+          "title": "Popstar"
+        },
+        {
+          "rank": 3,
+          "artist": "Phoebe Bridgers",
+          "title": "Lost Weekend"
+        },
+        {
+          "rank": 4,
+          "artist": "Noah Kahan",
+          "title": "The Great Divide"
+        },
+        {
+          "rank": 5,
+          "artist": "Harry Styles",
+          "title": "Kiss All the Time. Disco, Occasionally."
+        },
+        {
+          "rank": 6,
+          "artist": "Karol G",
+          "title": "No me arrepiento de sentir tanto"
+        },
+        {
+          "rank": 7,
+          "artist": "Slayyyter",
+          "title": "WOR$T GIRL IN AMERICA"
+        },
+        {
+          "rank": 8,
+          "artist": "Drake",
+          "title": "Habibti"
+        },
+        {
+          "rank": 9,
+          "artist": "Madonna",
+          "title": "Confessions II"
+        },
+        {
+          "rank": 10,
+          "artist": "Ashley Monroe",
+          "title": "Dear Nashville"
+        },
+        {
+          "rank": 11,
+          "artist": "Paul McCartney",
+          "title": "The Boys of Dungeon Lane"
+        },
+        {
+          "rank": 12,
+          "artist": "Don Toliver",
+          "title": "Octane"
+        },
+        {
+          "rank": 13,
+          "artist": "Charli xcx",
+          "title": "Music, Fashion, Film"
+        },
+        {
+          "rank": 14,
+          "artist": "Chuwi",
+          "title": "Libertad"
+        },
+        {
+          "rank": 15,
+          "artist": "Billy Strings",
+          "title": "So Much for Goodbyes"
+        },
+        {
+          "rank": 16,
+          "artist": "Westside Cowboy",
+          "title": "It Goes On"
+        },
+        {
+          "rank": 17,
+          "artist": "Beck",
+          "title": "Ride Lonesome"
+        },
+        {
+          "rank": 18,
+          "artist": "Robyn",
+          "title": "Sexistential"
+        },
+        {
+          "rank": 19,
+          "artist": "U2",
+          "title": "Carnaval de Luz"
+        },
+        {
+          "rank": 20,
+          "artist": "Álvaro Díaz",
+          "title": "Omakase"
+        },
+        {
+          "rank": 21,
+          "artist": "Neurosis",
+          "title": "An Undying Love for a Burning World"
+        },
+        {
+          "rank": 22,
+          "artist": "Twisted Teens",
+          "title": "Blame the Clown"
+        },
+        {
+          "rank": 23,
+          "artist": "RAYE",
+          "title": "This Music May Contain Hope"
+        },
+        {
+          "rank": 24,
+          "artist": "Steve Lacy",
+          "title": "Oh Yeah?"
+        },
+        {
+          "rank": 25,
+          "artist": "Carly Rae Jepsen",
+          "title": "Day and Night"
+        }
+      ]
+    },
+    {
+      "id": "billboard",
+      "name": "Billboard",
+      "title": "Billboard’s 50 best albums of 2026",
+      "url": "https://www.billboard.com/lists/best-albums-2026/",
+      "asOf": "2026-12-08",
+      "records": [
+        {
+          "rank": 1,
+          "artist": "Tinashe",
+          "title": "Popstar"
+        },
+        {
+          "rank": 2,
+          "artist": "Olivia Rodrigo",
+          "title": "you seem pretty sad for a girl so in love"
+        },
+        {
+          "rank": 3,
+          "artist": "Kacey Musgraves",
+          "title": "Middle of Nowhere"
+        },
+        {
+          "rank": 4,
+          "artist": "Madonna",
+          "title": "Confessions II"
+        },
+        {
+          "rank": 5,
+          "artist": "Phoebe Bridgers",
+          "title": "Lost Weekend"
+        },
+        {
+          "rank": 6,
+          "artist": "Charli xcx",
+          "title": "Music, Fashion, Film"
+        },
+        {
+          "rank": 7,
+          "artist": "Ella Langley",
+          "title": "Dandelion"
+        },
+        {
+          "rank": 8,
+          "artist": "Noah Kahan",
+          "title": "The Great Divide"
+        },
+        {
+          "rank": 9,
+          "artist": "Slayyyter",
+          "title": "WOR$T GIRL IN AMERICA"
+        },
+        {
+          "rank": 10,
+          "artist": "underscores",
+          "title": "U"
+        },
+        {
+          "rank": 11,
+          "artist": "Don Toliver",
+          "title": "Octane"
+        },
+        {
+          "rank": 12,
+          "artist": "RAYE",
+          "title": "This Music May Contain Hope"
+        },
+        {
+          "rank": 13,
+          "artist": "Harry Styles",
+          "title": "Kiss All the Time. Disco, Occasionally."
+        },
+        {
+          "rank": 14,
+          "artist": "Kehlani",
+          "title": "Kehlani"
+        },
+        {
+          "rank": 15,
+          "artist": "Hilary Duff",
+          "title": "Luck... or Something"
+        },
+        {
+          "rank": 16,
+          "artist": "Adéla",
+          "title": "Prima"
+        },
+        {
+          "rank": 17,
+          "artist": "Karol G",
+          "title": "No me arrepiento de sentir tanto"
+        },
+        {
+          "rank": 18,
+          "artist": "Drake",
+          "title": "Iceman"
+        },
+        {
+          "rank": 19,
+          "artist": "Charli XCX",
+          "title": "Wuthering Heights"
+        },
+        {
+          "rank": 20,
+          "artist": "Troye Sivan",
+          "title": "She’s the Best"
+        },
+        {
+          "rank": 21,
+          "artist": "Remi Wolf",
+          "title": "Mud"
+        },
+        {
+          "rank": 22,
+          "artist": "Fontaines D.C.",
+          "title": "Dopamine Chamber"
+        },
+        {
+          "rank": 23,
+          "artist": "Ariana Grande",
+          "title": "Petal"
+        },
+        {
+          "rank": 24,
+          "artist": "Billy Strings",
+          "title": "So Much for Goodbyes"
+        },
+        {
+          "rank": 25,
+          "artist": "Megan Moroney",
+          "title": "Cloud 9"
+        }
+      ]
+    },
+    {
+      "id": "stereogum",
+      "name": "Stereogum",
+      "title": "Stereogum’s 50 best albums of 2026",
+      "url": "https://stereogum.com/2520250/the-50-best-albums-of-2026/lists/year-in-review/2026-in-review",
+      "asOf": "2026-12-08",
+      "records": [
+        {
+          "rank": 1,
+          "artist": "Tinashe",
+          "title": "Popstar"
+        },
+        {
+          "rank": 2,
+          "artist": "Slayyyter",
+          "title": "WOR$T GIRL IN AMERICA"
+        },
+        {
+          "rank": 3,
+          "artist": "Ratboys",
+          "title": "Singin' To An Empty Chair"
+        },
+        {
+          "rank": 4,
+          "artist": "Phoebe Bridgers",
+          "title": "Lost Weekend"
+        },
+        {
+          "rank": 5,
+          "artist": "PISS",
+          "title": "you made me / skin on linen"
+        },
+        {
+          "rank": 6,
+          "artist": "underscores",
+          "title": "U"
+        },
+        {
+          "rank": 7,
+          "artist": "Olivia Rodrigo",
+          "title": "you seem pretty sad for a girl so in love"
+        },
+        {
+          "rank": 8,
+          "artist": "Armand Hammer",
+          "title": "Snakes & Ladders"
+        },
+        {
+          "rank": 9,
+          "artist": "Lambchop",
+          "title": "Punching The Clown"
+        },
+        {
+          "rank": 10,
+          "artist": "Kelela",
+          "title": "new avatar"
+        },
+        {
+          "rank": 11,
+          "artist": "Charli XCX",
+          "title": "Music, Fashion, Film"
+        },
+        {
+          "rank": 12,
+          "artist": "Kevin Morby",
+          "title": "Little Wide Open"
+        },
+        {
+          "rank": 13,
+          "artist": "Sophia Stel",
+          "title": "the greatest album of all time"
+        },
+        {
+          "rank": 14,
+          "artist": "Westside Cowboy",
+          "title": "It Goes On"
+        },
+        {
+          "rank": 15,
+          "artist": "L'Rain",
+          "title": "fata morgana"
+        },
+        {
+          "rank": 16,
+          "artist": "This Is Lorelei",
+          "title": "The Singer In My Band"
+        },
+        {
+          "rank": 17,
+          "artist": "Wild Pink",
+          "title": "Still Coming Down"
+        },
+        {
+          "rank": 18,
+          "artist": "Greg Freeman",
+          "title": "All Set The Bone"
+        },
+        {
+          "rank": 19,
+          "artist": "Aldous Harding",
+          "title": "Train On The Island"
+        },
+        {
+          "rank": 20,
+          "artist": "ear",
+          "title": "Rumspringa"
+        },
+        {
+          "rank": 21,
+          "artist": "Sam And Louise Sullivan",
+          "title": "Love & Devotion"
+        },
+        {
+          "rank": 22,
+          "artist": "Gilla Band",
+          "title": "Pugnello"
+        },
+        {
+          "rank": 23,
+          "artist": "Worm",
+          "title": "Necropalace"
+        },
+        {
+          "rank": 24,
+          "artist": "Friko",
+          "title": "Something Worth Waiting For"
+        },
+        {
+          "rank": 25,
+          "artist": "Isaiah Rashad",
+          "title": "IT'S BEEN AWFUL"
+        }
+      ]
+    },
+    {
+      "id": "consequence",
+      "name": "Consequence",
+      "title": "Consequence’s 50 best albums of 2026",
+      "url": "https://consequence.net/list/50-best-albums-of-2026/",
+      "asOf": "2026-12-08",
+      "records": [
+        {
+          "rank": 1,
+          "artist": "Phoebe Bridgers",
+          "title": "Lost Weekend"
+        },
+        {
+          "rank": 2,
+          "artist": "Neurosis",
+          "title": "An Undying Love for a Burning World"
+        },
+        {
+          "rank": 3,
+          "artist": "Charli xcx",
+          "title": "Music, Fashion, Film"
+        },
+        {
+          "rank": 4,
+          "artist": "Boards of Canada",
+          "title": "Inferno"
+        },
+        {
+          "rank": 5,
+          "artist": "Iceage",
+          "title": "For Love of Grace & the Hereafter"
+        },
+        {
+          "rank": 6,
+          "artist": "Ratboys",
+          "title": "Singin’ to an Empty Chair"
+        },
+        {
+          "rank": 7,
+          "artist": "The Scythe",
+          "title": "Strictly 4 the Scythe"
+        },
+        {
+          "rank": 8,
+          "artist": "Tinashe",
+          "title": "Popstar"
+        },
+        {
+          "rank": 9,
+          "artist": "Wild Pink",
+          "title": "Still Coming Down"
+        },
+        {
+          "rank": 10,
+          "artist": "PISS",
+          "title": "you made me / skin on linen"
+        },
+        {
+          "rank": 11,
+          "artist": "Westside Cowboy",
+          "title": "It Goes On"
+        },
+        {
+          "rank": 12,
+          "artist": "Olivia Rodrigo",
+          "title": "you seem pretty sad for a girl so in love"
+        },
+        {
+          "rank": 13,
+          "artist": "Mastodon",
+          "title": "Marrow Deep"
+        },
+        {
+          "rank": 14,
+          "artist": "Zach Bryan",
+          "title": "With Heaven on Top"
+        },
+        {
+          "rank": 15,
+          "artist": "My New Band Believe",
+          "title": "My New Band Believe"
+        },
+        {
+          "rank": 16,
+          "artist": "Isaiah Rashad",
+          "title": "IT’S BEEN AWFUL"
+        },
+        {
+          "rank": 17,
+          "artist": "Jill Scott",
+          "title": "To Whom This May Concern"
+        },
+        {
+          "rank": 18,
+          "artist": "Vince Staples",
+          "title": "Cry Baby"
+        },
+        {
+          "rank": 19,
+          "artist": "Converge",
+          "title": "Love Is Not Enough"
+        },
+        {
+          "rank": 20,
+          "artist": "Cain Culto",
+          "title": "CULTO"
+        },
+        {
+          "rank": 21,
+          "artist": "Genesis Owusu",
+          "title": "REDSTAR WU & THE WORLDWIDE SCOURGE"
+        },
+        {
+          "rank": 22,
+          "artist": "Kacey Musgraves",
+          "title": "Middle of Nowhere"
+        },
+        {
+          "rank": 23,
+          "artist": "Mandy, Indiana",
+          "title": "URGH"
+        },
+        {
+          "rank": 24,
+          "artist": "Open Mike Eagle & Kenny Segal",
+          "title": "DOOMED!"
+        },
+        {
+          "rank": 25,
+          "artist": "Dua Saleh",
+          "title": "Of Earth & Wires"
+        }
+      ]
+    },
+    {
       "id": "paste",
       "name": "Paste",
       "title": "Paste’s 50 best albums of 2026",

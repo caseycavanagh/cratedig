@@ -187,13 +187,15 @@ h1{font-size:var(--fs-6);font-weight:500;letter-spacing:-.02em;line-height:1.1;t
 .gh[aria-expanded=true]{color:var(--fg)}
 .gh .wc{flex:none;width:16px;height:16px;transition:rotate .35s var(--ease)}
 .gh[aria-expanded=true] .wc{rotate:180deg}
-.tsm{position:absolute;z-index:5;left:0;bottom:calc(100% + 8px);width:220px;padding:6px;display:grid;gap:2px;border-radius:var(--r-panel);background:var(--glass);border:1px solid var(--line);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:var(--float);transform-origin:0 100%;animation:tsmIn .35s var(--ease)}
+.tsm{position:absolute;z-index:5;left:0;bottom:calc(100% + 8px);width:220px;padding:6px;display:grid;gap:2px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;border-radius:var(--r-panel);background:var(--glass);border:1px solid var(--line);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:var(--float);transform-origin:0 100%;animation:tsmIn .35s var(--ease)}
 .tsm[hidden]{display:none}
 .tsm button{all:unset;box-sizing:border-box;height:42px;padding:0 12px;border-radius:var(--r-in);display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:var(--fs-3);color:var(--t1);cursor:pointer;white-space:nowrap}
 @media(hover:hover){.tsm button:hover{background:var(--hov);color:var(--fg)}}
 .tsm button:active{background:var(--prs)}
 .tsm button[aria-checked=true]{background:var(--sel);color:var(--fg)}
 .tsm button:focus-visible{outline:1px solid var(--ring);outline-offset:-2px}
+/* more lists than fit above the pill on a short phone: the menu stops short of the top and scrolls (its height is set as it opens) */
+.tsm::-webkit-scrollbar{display:none}
 @keyframes tsmIn{from{opacity:0;scale:.96}}
 @media(prefers-reduced-motion:reduce){.tsm{animation:none}.gh .wc{transition:none}}
 .pills{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px 4px}
@@ -703,7 +705,12 @@ function drawFrom(){
   if(fromEl.hidden)menuFrom(false);
   fromM.innerHTML=LISTS.map(l=>`<button type="button" role="menuitemradio" data-l="${esc(l.id)}" aria-checked="${from===l.id}" aria-label="${esc(l.title)}">${esc(l.name)}</button>`).join('');
 }
-function menuFrom(on){fromM.hidden=!on;fromB.setAttribute('aria-expanded',on);if(on)fromM.querySelector('[data-l]')?.focus({preventScroll:true})}
+function menuFrom(on){fromM.hidden=!on;fromB.setAttribute('aria-expanded',on);
+  // when it has to scroll, it stops halfway through a list, so the next one shows there are more
+  if(on){fromM.style.maxHeight='';const room=fromB.getBoundingClientRect().top-($('.hdr')?.getBoundingClientRect().bottom||0)-16;
+    if(fromM.scrollHeight>room){const b=fromM.querySelector('button'),step=b?b.offsetHeight+2:44;fromM.style.maxHeight=Math.max(2,Math.floor((room-6-step/2)/step))*step+6+step/2+'px'}
+    fromM.scrollTop=0}
+  if(on)fromM.querySelector('[data-l]')?.focus({preventScroll:true})}
 fromB.addEventListener('click',()=>menuFrom(fromM.hidden));
 document.addEventListener('pointerdown',e=>{if(!fromM.hidden&&!fromEl.contains(e.target))menuFrom(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!fromM.hidden){menuFrom(false);fromB.focus({preventScroll:true})}});
