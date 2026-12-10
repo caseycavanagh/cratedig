@@ -1300,6 +1300,274 @@
           "title": "Love"
         }
       ]
+    },
+    {
+      "id": "fader",
+      "name": "The Fader",
+      "title": "The Fader’s 50 best albums of 2026",
+      "url": "https://www.thefader.com/2026/12/08/the-50-best-albums-of-2026",
+      "asOf": "2026-12-10",
+      "records": [
+        {
+          "rank": 1,
+          "artist": "Tinashe",
+          "title": "Popstar"
+        },
+        {
+          "rank": 2,
+          "artist": "Chxrry",
+          "title": "U, Me & My Ego"
+        },
+        {
+          "rank": 3,
+          "artist": "underscores",
+          "title": "U"
+        },
+        {
+          "rank": 4,
+          "artist": "Kelela",
+          "title": "new avatar"
+        },
+        {
+          "rank": 5,
+          "artist": "B0YG1RL",
+          "title": "B0YG1RL"
+        },
+        {
+          "rank": 6,
+          "artist": "Kim Petras",
+          "title": "Detour"
+        },
+        {
+          "rank": 7,
+          "artist": "Fred Again.. & Latin Mafia",
+          "title": "9 Months & 50 Hours"
+        },
+        {
+          "rank": 8,
+          "artist": "Chanel Beads",
+          "title": "Your Day Will Come"
+        },
+        {
+          "rank": 9,
+          "artist": "ST6 JodyBoof",
+          "title": "Strike Club"
+        },
+        {
+          "rank": 10,
+          "artist": "Cruel Santino",
+          "title": "K.O.T.B - The Bomberman Chronicles"
+        },
+        {
+          "rank": 11,
+          "artist": "Navy Blue",
+          "title": "Sir Render"
+        },
+        {
+          "rank": 12,
+          "artist": "The Femcels",
+          "title": "I Have to Get Hotter"
+        },
+        {
+          "rank": 13,
+          "artist": "Charli xcx",
+          "title": "Music, Fashion, Film"
+        },
+        {
+          "rank": 14,
+          "artist": "Samba Jean-Baptiste",
+          "title": "+3"
+        },
+        {
+          "rank": 15,
+          "artist": "Robi",
+          "title": "sorry si soy GRRRIS"
+        },
+        {
+          "rank": 16,
+          "artist": "@",
+          "title": "Autosmile"
+        },
+        {
+          "rank": 17,
+          "artist": "Emma Ogier",
+          "title": "Fly 1111"
+        },
+        {
+          "rank": 18,
+          "artist": "Ayra Starr",
+          "title": "Starrgirl"
+        },
+        {
+          "rank": 19,
+          "artist": "Olivia Rodrigo",
+          "title": "you seem pretty sad for a girl so in love"
+        },
+        {
+          "rank": 20,
+          "artist": "Lilen",
+          "title": "play"
+        },
+        {
+          "rank": 21,
+          "artist": "Skaiwater",
+          "title": "wonderful"
+        },
+        {
+          "rank": 22,
+          "artist": "Jackzebra",
+          "title": "Zhuang Zhuang Mixtape"
+        },
+        {
+          "rank": 23,
+          "artist": "Lone",
+          "title": "Hyperphantasia"
+        },
+        {
+          "rank": 24,
+          "artist": "Lucy Bedroque",
+          "title": "C"
+        },
+        {
+          "rank": 25,
+          "artist": "Alchemical Sisters",
+          "title": "Alchemical Sisters"
+        }
+      ]
+    },
+    {
+      "id": "complex",
+      "name": "Complex",
+      "title": "Complex’s 50 best albums of 2026",
+      "url": "https://www.complex.com/music/a/dimassanfiorenzo/best-albums-2026",
+      "asOf": "2026-12-10",
+      "records": [
+        {
+          "rank": 1,
+          "artist": "Drake",
+          "title": "Iceman"
+        },
+        {
+          "rank": 2,
+          "artist": "Don Toliver",
+          "title": "Octane"
+        },
+        {
+          "rank": 3,
+          "artist": "Pooh Shiesty",
+          "title": "All Eyes on Shiest"
+        },
+        {
+          "rank": 4,
+          "artist": "J. Cole",
+          "title": "The Fall-Off"
+        },
+        {
+          "rank": 5,
+          "artist": "Olivia Rodrigo",
+          "title": "you seem pretty sad for a girl so in love"
+        },
+        {
+          "rank": 6,
+          "artist": "Tinashe",
+          "title": "Popstar"
+        },
+        {
+          "rank": 7,
+          "artist": "Erykah Badu & The Alchemist",
+          "title": "Before the World Blows"
+        },
+        {
+          "rank": 8,
+          "artist": "Rylo Rodriguez",
+          "title": "S.K.A.T.E."
+        },
+        {
+          "rank": 9,
+          "artist": "Karol G",
+          "title": "No me arrepiento de sentir tanto"
+        },
+        {
+          "rank": 10,
+          "artist": "Baby Keem",
+          "title": "Casino"
+        },
+        {
+          "rank": 11,
+          "artist": "Jhené Aiko",
+          "title": "Westside Whimsy"
+        },
+        {
+          "rank": 12,
+          "artist": "Kehlani",
+          "title": "Kehlani"
+        },
+        {
+          "rank": 13,
+          "artist": "underscores",
+          "title": "U"
+        },
+        {
+          "rank": 14,
+          "artist": "Rod Wave",
+          "title": "Don't Look Down"
+        },
+        {
+          "rank": 15,
+          "artist": "Isaiah Rashad",
+          "title": "IT'S BEEN AWFUL"
+        },
+        {
+          "rank": 16,
+          "artist": "Ken Carson",
+          "title": "Xperiment"
+        },
+        {
+          "rank": 17,
+          "artist": "Drake",
+          "title": "Habibti (FOMO)"
+        },
+        {
+          "rank": 18,
+          "artist": "Steve Lacy",
+          "title": "Oh Yeah?"
+        },
+        {
+          "rank": 19,
+          "artist": "Adéla",
+          "title": "Prima"
+        },
+        {
+          "rank": 20,
+          "artist": "A$AP Rocky",
+          "title": "Don't Be Dumb"
+        },
+        {
+          "rank": 21,
+          "artist": "Lucki",
+          "title": "Drugs R Bad"
+        },
+        {
+          "rank": 22,
+          "artist": "Bossman Dlow",
+          "title": "Chicken Talkin Bastard"
+        },
+        {
+          "rank": 23,
+          "artist": "Loe Shimmy",
+          "title": "Pretty Girlz Run the World"
+        },
+        {
+          "rank": 24,
+          "artist": "Brent Faiyaz",
+          "title": "Icon"
+        },
+        {
+          "rank": 25,
+          "artist": "Vince Staples",
+          "title": "Cry Baby"
+        }
+      ]
     }
   ]
 }
