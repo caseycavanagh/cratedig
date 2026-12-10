@@ -36,7 +36,7 @@
   /* and a picture held up off the page (the 2026 story card): soft and layered, in a deep shade of the page's own color rather than grey,
      so on a pastel page it reads as shade, not smudge (Casey, 2026-12-10) */
   --shade:color-mix(in srgb,var(--bg) 28%,#000);
-  --held:0 1px 2px color-mix(in srgb,var(--shade) 16%,transparent),0 3px 6px color-mix(in srgb,var(--shade) 12%,transparent),0 10px 20px -4px color-mix(in srgb,var(--shade) 16%,transparent),0 26px 44px -12px color-mix(in srgb,var(--shade) 24%,transparent),0 56px 96px -28px color-mix(in srgb,var(--shade) 34%,transparent);
+  --held:0 0 0 1px color-mix(in srgb,var(--fg) 7%,transparent),0 1px 2px color-mix(in srgb,var(--shade) 18%,transparent),0 4px 10px -2px color-mix(in srgb,var(--shade) 16%,transparent),0 14px 28px -10px color-mix(in srgb,var(--shade) 26%,transparent);
 
   /* motion: one spring without overshoot for arriving, and a quick ease for leaving */
   --ease:cubic-bezier(.22,1,.36,1);
