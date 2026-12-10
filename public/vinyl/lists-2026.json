@@ -1300,6 +1300,810 @@
           "title": "Love"
         }
       ]
+    },
+    {
+      "id": "uncut",
+      "name": "Uncut",
+      "title": "Uncut’s 80 best albums of 2026",
+      "url": "https://www.yearendlists.com/2026/uncut-80-best-albums-of-2026",
+      "asOf": "2026-12-10",
+      "records": [
+        {
+          "rank": 1,
+          "artist": "Phoebe Bridgers",
+          "title": "Lost Weekend"
+        },
+        {
+          "rank": 2,
+          "artist": "Aldous Harding",
+          "title": "Train on the Island"
+        },
+        {
+          "rank": 3,
+          "artist": "Boards of Canada",
+          "title": "Inferno"
+        },
+        {
+          "rank": 4,
+          "artist": "Lambchop",
+          "title": "Punching The Clown"
+        },
+        {
+          "rank": 5,
+          "artist": "Neil Young and the Chrome Hearts",
+          "title": "Second Song"
+        },
+        {
+          "rank": 6,
+          "artist": "Bill Callahan",
+          "title": "My Days of 58"
+        },
+        {
+          "rank": 7,
+          "artist": "Paul McCartney",
+          "title": "The Boys of Dungeon Lane"
+        },
+        {
+          "rank": 8,
+          "artist": "Johnny Blue Skies & the Dark Clouds",
+          "title": "Mutiny After Midnight"
+        },
+        {
+          "rank": 9,
+          "artist": "The Rolling Stones",
+          "title": "Foreign Tongues"
+        },
+        {
+          "rank": 10,
+          "artist": "Dry Cleaning",
+          "title": "Secret Love"
+        },
+        {
+          "rank": 11,
+          "artist": "The Durutti Column",
+          "title": "Renascent"
+        },
+        {
+          "rank": 12,
+          "artist": "Angine de Poitrine",
+          "title": "Vol. II"
+        },
+        {
+          "rank": 13,
+          "artist": "Beck",
+          "title": "Ride Lonesome"
+        },
+        {
+          "rank": 14,
+          "artist": "Tara Clerkin Trio",
+          "title": "Somewhere Good"
+        },
+        {
+          "rank": 15,
+          "artist": "Kacey Musgraves",
+          "title": "Middle of Nowhere"
+        },
+        {
+          "rank": 16,
+          "artist": "The Tubs",
+          "title": "Hard Life"
+        },
+        {
+          "rank": 17,
+          "artist": "Lee \"Scratch\" Perry and Mouse on Mars",
+          "title": "Spatial, No Problem."
+        },
+        {
+          "rank": 18,
+          "artist": "Jack White",
+          "title": "Frozen Charlotte"
+        },
+        {
+          "rank": 19,
+          "artist": "Jeff Parker ETA IVtet",
+          "title": "Happy Today"
+        },
+        {
+          "rank": 20,
+          "artist": "Kim Gordon",
+          "title": "Play Me"
+        },
+        {
+          "rank": 21,
+          "artist": "The Lemon Twigs",
+          "title": "Look for Your Mind!"
+        },
+        {
+          "rank": 22,
+          "artist": "The Womack Sisters",
+          "title": "The Womack Sisters"
+        },
+        {
+          "rank": 23,
+          "artist": "Sunn O)))",
+          "title": "Sunn O)))"
+        },
+        {
+          "rank": 24,
+          "artist": "Kevin Morby",
+          "title": "Little Wide Open"
+        },
+        {
+          "rank": 25,
+          "artist": "Richard Thompson",
+          "title": "Hippies, Thugs and Heroes"
+        }
+      ]
+    },
+    {
+      "id": "fader",
+      "name": "The Fader",
+      "title": "The Fader’s 50 best albums of 2026",
+      "url": "https://www.thefader.com/2026/12/08/the-50-best-albums-of-2026",
+      "asOf": "2026-12-10",
+      "records": [
+        {
+          "rank": 1,
+          "artist": "Tinashe",
+          "title": "Popstar"
+        },
+        {
+          "rank": 2,
+          "artist": "Chxrry",
+          "title": "U, Me & My Ego"
+        },
+        {
+          "rank": 3,
+          "artist": "underscores",
+          "title": "U"
+        },
+        {
+          "rank": 4,
+          "artist": "Kelela",
+          "title": "new avatar"
+        },
+        {
+          "rank": 5,
+          "artist": "B0YG1RL",
+          "title": "B0YG1RL"
+        },
+        {
+          "rank": 6,
+          "artist": "Kim Petras",
+          "title": "Detour"
+        },
+        {
+          "rank": 7,
+          "artist": "Fred Again.. & Latin Mafia",
+          "title": "9 Months & 50 Hours"
+        },
+        {
+          "rank": 8,
+          "artist": "Chanel Beads",
+          "title": "Your Day Will Come"
+        },
+        {
+          "rank": 9,
+          "artist": "ST6 JodyBoof",
+          "title": "Strike Club"
+        },
+        {
+          "rank": 10,
+          "artist": "Cruel Santino",
+          "title": "K.O.T.B - The Bomberman Chronicles"
+        },
+        {
+          "rank": 11,
+          "artist": "Navy Blue",
+          "title": "Sir Render"
+        },
+        {
+          "rank": 12,
+          "artist": "The Femcels",
+          "title": "I Have to Get Hotter"
+        },
+        {
+          "rank": 13,
+          "artist": "Charli xcx",
+          "title": "Music, Fashion, Film"
+        },
+        {
+          "rank": 14,
+          "artist": "Samba Jean-Baptiste",
+          "title": "+3"
+        },
+        {
+          "rank": 15,
+          "artist": "Robi",
+          "title": "sorry si soy GRRRIS"
+        },
+        {
+          "rank": 16,
+          "artist": "@",
+          "title": "Autosmile"
+        },
+        {
+          "rank": 17,
+          "artist": "Emma Ogier",
+          "title": "Fly 1111"
+        },
+        {
+          "rank": 18,
+          "artist": "Ayra Starr",
+          "title": "Starrgirl"
+        },
+        {
+          "rank": 19,
+          "artist": "Olivia Rodrigo",
+          "title": "you seem pretty sad for a girl so in love"
+        },
+        {
+          "rank": 20,
+          "artist": "Lilen",
+          "title": "play"
+        },
+        {
+          "rank": 21,
+          "artist": "Skaiwater",
+          "title": "wonderful"
+        },
+        {
+          "rank": 22,
+          "artist": "Jackzebra",
+          "title": "Zhuang Zhuang Mixtape"
+        },
+        {
+          "rank": 23,
+          "artist": "Lone",
+          "title": "Hyperphantasia"
+        },
+        {
+          "rank": 24,
+          "artist": "Lucy Bedroque",
+          "title": "C"
+        },
+        {
+          "rank": 25,
+          "artist": "Alchemical Sisters",
+          "title": "Alchemical Sisters"
+        }
+      ]
+    },
+    {
+      "id": "complex",
+      "name": "Complex",
+      "title": "Complex’s 50 best albums of 2026",
+      "url": "https://www.complex.com/music/a/dimassanfiorenzo/best-albums-2026",
+      "asOf": "2026-12-10",
+      "records": [
+        {
+          "rank": 1,
+          "artist": "Drake",
+          "title": "Iceman"
+        },
+        {
+          "rank": 2,
+          "artist": "Don Toliver",
+          "title": "Octane"
+        },
+        {
+          "rank": 3,
+          "artist": "Pooh Shiesty",
+          "title": "All Eyes on Shiest"
+        },
+        {
+          "rank": 4,
+          "artist": "J. Cole",
+          "title": "The Fall-Off"
+        },
+        {
+          "rank": 5,
+          "artist": "Olivia Rodrigo",
+          "title": "you seem pretty sad for a girl so in love"
+        },
+        {
+          "rank": 6,
+          "artist": "Tinashe",
+          "title": "Popstar"
+        },
+        {
+          "rank": 7,
+          "artist": "Erykah Badu & The Alchemist",
+          "title": "Before the World Blows"
+        },
+        {
+          "rank": 8,
+          "artist": "Rylo Rodriguez",
+          "title": "S.K.A.T.E."
+        },
+        {
+          "rank": 9,
+          "artist": "Karol G",
+          "title": "No me arrepiento de sentir tanto"
+        },
+        {
+          "rank": 10,
+          "artist": "Baby Keem",
+          "title": "Casino"
+        },
+        {
+          "rank": 11,
+          "artist": "Jhené Aiko",
+          "title": "Westside Whimsy"
+        },
+        {
+          "rank": 12,
+          "artist": "Kehlani",
+          "title": "Kehlani"
+        },
+        {
+          "rank": 13,
+          "artist": "underscores",
+          "title": "U"
+        },
+        {
+          "rank": 14,
+          "artist": "Rod Wave",
+          "title": "Don't Look Down"
+        },
+        {
+          "rank": 15,
+          "artist": "Isaiah Rashad",
+          "title": "IT'S BEEN AWFUL"
+        },
+        {
+          "rank": 16,
+          "artist": "Ken Carson",
+          "title": "Xperiment"
+        },
+        {
+          "rank": 17,
+          "artist": "Drake",
+          "title": "Habibti (FOMO)"
+        },
+        {
+          "rank": 18,
+          "artist": "Steve Lacy",
+          "title": "Oh Yeah?"
+        },
+        {
+          "rank": 19,
+          "artist": "Adéla",
+          "title": "Prima"
+        },
+        {
+          "rank": 20,
+          "artist": "A$AP Rocky",
+          "title": "Don't Be Dumb"
+        },
+        {
+          "rank": 21,
+          "artist": "Lucki",
+          "title": "Drugs R Bad"
+        },
+        {
+          "rank": 22,
+          "artist": "Bossman Dlow",
+          "title": "Chicken Talkin Bastard"
+        },
+        {
+          "rank": 23,
+          "artist": "Loe Shimmy",
+          "title": "Pretty Girlz Run the World"
+        },
+        {
+          "rank": 24,
+          "artist": "Brent Faiyaz",
+          "title": "Icon"
+        },
+        {
+          "rank": 25,
+          "artist": "Vince Staples",
+          "title": "Cry Baby"
+        }
+      ]
+    },
+    {
+      "id": "bestfit",
+      "name": "The Line of Best Fit",
+      "title": "The Line of Best Fit’s best albums of 2026",
+      "url": "https://www.thelineofbestfit.com/features/articles/2026-best-albums-ranked",
+      "asOf": "2026-12-10",
+      "records": [
+        {
+          "rank": 1,
+          "artist": "PISS",
+          "title": "you made me / skin on linen"
+        },
+        {
+          "rank": 2,
+          "artist": "Chanel Beads",
+          "title": "Your Day Will Come"
+        },
+        {
+          "rank": 3,
+          "artist": "Fine",
+          "title": "Jazz dreams"
+        },
+        {
+          "rank": 4,
+          "artist": "underscores",
+          "title": "U"
+        },
+        {
+          "rank": 5,
+          "artist": "Tinashe",
+          "title": "Popstar"
+        },
+        {
+          "rank": 6,
+          "artist": "Mandy, Indiana",
+          "title": "URGH"
+        },
+        {
+          "rank": 7,
+          "artist": "Kelela",
+          "title": "new avatar"
+        },
+        {
+          "rank": 8,
+          "artist": "Tara Clerkin Trio",
+          "title": "Somewhere Good"
+        },
+        {
+          "rank": 9,
+          "artist": "Cameron Winter",
+          "title": "Live at Carnegie Hall"
+        },
+        {
+          "rank": 10,
+          "artist": "Amanda Bergman",
+          "title": "Embraced for a Second as We Die"
+        },
+        {
+          "rank": 11,
+          "artist": "Olivia Rodrigo",
+          "title": "you seem pretty sad for a girl so in love"
+        },
+        {
+          "rank": 12,
+          "artist": "Dev Lemons",
+          "title": "Hunting What We Already Killed"
+        },
+        {
+          "rank": 13,
+          "artist": "Nia Archives",
+          "title": "Emotional Junglist"
+        },
+        {
+          "rank": 14,
+          "artist": "Aldous Harding",
+          "title": "Train on the Island"
+        },
+        {
+          "rank": 15,
+          "artist": "@",
+          "title": "Autosmile"
+        },
+        {
+          "rank": 16,
+          "artist": "Emma Ogier",
+          "title": "Fly 1111"
+        },
+        {
+          "rank": 17,
+          "artist": "Ceebo",
+          "title": "Bloccstar"
+        },
+        {
+          "rank": 18,
+          "artist": "Fontaines D.C.",
+          "title": "Dopamine Chamber"
+        },
+        {
+          "rank": 19,
+          "artist": "Madonna",
+          "title": "Confessions II"
+        },
+        {
+          "rank": 20,
+          "artist": "Ana Roxanne",
+          "title": "Poem 1"
+        },
+        {
+          "rank": 21,
+          "artist": "Boards of Canada",
+          "title": "Inferno"
+        },
+        {
+          "rank": 22,
+          "artist": "L'Rain",
+          "title": "fata morgana"
+        },
+        {
+          "rank": 23,
+          "artist": "Charli xcx",
+          "title": "Wuthering Heights"
+        },
+        {
+          "rank": 24,
+          "artist": "Blackhaine",
+          "title": "Saints in the Wethouse"
+        },
+        {
+          "rank": 25,
+          "artist": "Marina Herlop",
+          "title": "Dja Dja"
+        }
+      ]
+    },
+    {
+      "id": "slant",
+      "name": "Slant",
+      "title": "Slant’s 50 best albums of 2026",
+      "url": "https://www.slantmagazine.com/music/the-50-best-albums-of-2026/",
+      "asOf": "2026-12-10",
+      "records": [
+        {
+          "rank": 1,
+          "artist": "Slayyyter",
+          "title": "Worst Girl in America"
+        },
+        {
+          "rank": 2,
+          "artist": "Phoebe Bridgers",
+          "title": "Lost Weekend"
+        },
+        {
+          "rank": 3,
+          "artist": "Madonna",
+          "title": "Confessions II"
+        },
+        {
+          "rank": 4,
+          "artist": "Tinashe",
+          "title": "Popstar"
+        },
+        {
+          "rank": 5,
+          "artist": "Charli xcx",
+          "title": "Music, Fashion, Film"
+        },
+        {
+          "rank": 6,
+          "artist": "Olivia Rodrigo",
+          "title": "you seem pretty sad for a girl so in love"
+        },
+        {
+          "rank": 7,
+          "artist": "Troye Sivan",
+          "title": "She's the Best"
+        },
+        {
+          "rank": 8,
+          "artist": "underscores",
+          "title": "U"
+        },
+        {
+          "rank": 9,
+          "artist": "Aldous Harding",
+          "title": "Train on the Island"
+        },
+        {
+          "rank": 10,
+          "artist": "Feeble Little Horse",
+          "title": "Bitknot"
+        },
+        {
+          "rank": 11,
+          "artist": "Ratboys",
+          "title": "Singin' To An Empty Chair"
+        },
+        {
+          "rank": 12,
+          "artist": "HorsegiirL",
+          "title": "Nature Is Healing"
+        },
+        {
+          "rank": 13,
+          "artist": "The Avalanches",
+          "title": "No Bad Memories"
+        },
+        {
+          "rank": 14,
+          "artist": "Vince Staples",
+          "title": "Cry Baby"
+        },
+        {
+          "rank": 15,
+          "artist": "Genesis Owusu",
+          "title": "REDSTAR WU & THE WORLDWIDE SCOURGE"
+        },
+        {
+          "rank": 16,
+          "artist": "Mitski",
+          "title": "Nothing's About to Happen to Me"
+        },
+        {
+          "rank": 17,
+          "artist": "PISS",
+          "title": "you made me / skin on linen"
+        },
+        {
+          "rank": 18,
+          "artist": "Kelela",
+          "title": "new avatar"
+        },
+        {
+          "rank": 19,
+          "artist": "Kim Petras",
+          "title": "Detour"
+        },
+        {
+          "rank": 20,
+          "artist": "Kacey Musgraves",
+          "title": "Middle of Nowhere"
+        },
+        {
+          "rank": 21,
+          "artist": "Remi Wolf",
+          "title": "Mud"
+        },
+        {
+          "rank": 22,
+          "artist": "My New Band Believe",
+          "title": "My New Band Believe"
+        },
+        {
+          "rank": 23,
+          "artist": "Fcukers",
+          "title": "Ö"
+        },
+        {
+          "rank": 24,
+          "artist": "Jessie Ware",
+          "title": "Superbloom"
+        },
+        {
+          "rank": 25,
+          "artist": "Grace Ives",
+          "title": "Girlfriend"
+        }
+      ]
+    },
+    {
+      "id": "exclaim",
+      "name": "Exclaim!",
+      "title": "Exclaim!’s 50 best albums of 2026",
+      "url": "https://exclaim.ca/music/article/exclaim-s-50-best-albums-of-2026",
+      "asOf": "2026-12-10",
+      "records": [
+        {
+          "rank": 1,
+          "artist": "PISS",
+          "title": "you made me / skin on linen"
+        },
+        {
+          "rank": 2,
+          "artist": "Phoebe Bridgers",
+          "title": "Lost Weekend"
+        },
+        {
+          "rank": 3,
+          "artist": "Angine de Poitrine",
+          "title": "Vol. II"
+        },
+        {
+          "rank": 4,
+          "artist": "underscores",
+          "title": "U"
+        },
+        {
+          "rank": 5,
+          "artist": "Olivia Rodrigo",
+          "title": "you seem pretty sad for a girl so in love"
+        },
+        {
+          "rank": 6,
+          "artist": "Slayyyter",
+          "title": "Worst Girl in America"
+        },
+        {
+          "rank": 7,
+          "artist": "Neurosis",
+          "title": "An Undying Love for a Burning World"
+        },
+        {
+          "rank": 8,
+          "artist": "Kiwi Jr.",
+          "title": "Blowin' Up"
+        },
+        {
+          "rank": 9,
+          "artist": "Boards of Canada",
+          "title": "Inferno"
+        },
+        {
+          "rank": 10,
+          "artist": "Tinashe",
+          "title": "Popstar"
+        },
+        {
+          "rank": 11,
+          "artist": "Fontaines D.C.",
+          "title": "Dopamine Chamber"
+        },
+        {
+          "rank": 12,
+          "artist": "Aldous Harding",
+          "title": "Train on the Island"
+        },
+        {
+          "rank": 13,
+          "artist": "Kelela",
+          "title": "new avatar"
+        },
+        {
+          "rank": 14,
+          "artist": "Charli xcx",
+          "title": "Music, Fashion, Film"
+        },
+        {
+          "rank": 15,
+          "artist": "KNEECAP",
+          "title": "FENIAN"
+        },
+        {
+          "rank": 16,
+          "artist": "Aquakultre",
+          "title": "1783"
+        },
+        {
+          "rank": 17,
+          "artist": "Dry Cleaning",
+          "title": "Secret Love"
+        },
+        {
+          "rank": 18,
+          "artist": "Converge",
+          "title": "Love Is Not Enough"
+        },
+        {
+          "rank": 18,
+          "artist": "Converge",
+          "title": "Hum of Hurt"
+        },
+        {
+          "rank": 19,
+          "artist": "Mandy, Indiana",
+          "title": "URGH"
+        },
+        {
+          "rank": 20,
+          "artist": "@",
+          "title": "Autosmile"
+        },
+        {
+          "rank": 21,
+          "artist": "Bibi Club",
+          "title": "Amaro"
+        },
+        {
+          "rank": 22,
+          "artist": "Chat Pile",
+          "title": "Who Loves the Sun"
+        },
+        {
+          "rank": 23,
+          "artist": "Charlotte Cornfield",
+          "title": "Hurts Like Hell"
+        },
+        {
+          "rank": 24,
+          "artist": "Cameron Winter",
+          "title": "Live at Carnegie Hall"
+        }
+      ]
     }
   ]
 }
