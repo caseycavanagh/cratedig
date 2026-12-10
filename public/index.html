@@ -677,7 +677,7 @@ p.op-q{cursor:default}
 p.op-q:hover{color:var(--m)}
 .op-col{display:flex;align-items:center;gap:12px}
 .op-sw{position:relative;width:44px;height:44px;border-radius:50%;border:1px solid var(--line2);flex:none;overflow:hidden}
-.op-sw input{position:absolute;inset:-8px;width:calc(100% + 16px);height:calc(100% + 16px);opacity:0;cursor:pointer;border:0;padding:0}
+.op-pk{margin-top:12px}
 .op-col .hx{font:500 var(--fs-2)/1 var(--mono);color:var(--t1);text-transform:uppercase;flex:1}
 .op-col .op-q{margin:0}
 .op-dot{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px}
@@ -1914,6 +1914,7 @@ html.phone .sx,html.phone body.searching .sx{display:none}
 
 <script src="/vinyl/visitor-crate.js"></script>
 <script src="/vinyl/rank-rows.js"></script>
+<script src="/vinyl/picker.js"></script>
 <script>
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -5046,8 +5047,12 @@ html.phone .ab-sh{margin-top:20px}
   function cratesHTML(r){const cs=EDITS.crates?.list||[];
     return `<div class="op-cr"><button type="button" class="on" aria-disabled="true" aria-pressed="true"><i class="bx">${TICK}</i><span>${esc(allName())}</span></button>${cs.map(c=>`<button type="button" class="${inCrate(c,r)?'on':''}" aria-pressed="${inCrate(c,r)}" data-crate="${esc(c.slug)}"><i class="bx">${TICK}</i><span>${esc(c.name)}</span></button>`).join('')}</div>${cs.length?'':'<p class="op-q">New crate is in the crate’s panel, with the plus.</p>'}`}
   const inNames=r=>[allName(),...(EDITS.crates?.list||[]).filter(c=>inCrate(c,r)).map(c=>c.name)].join(', ');
-  const colorHTML=r=>`<div class="op-col"><span class="op-sw" id="opSw"><input type="color" id="opC" aria-label="Jacket color"></span><span class="hx" id="opHx"></span>${EDITS.patch[r.slug]?.bg?'<button type="button" class="op-q" data-up="reset-bg">Back to the original</button>':''}</div>`;
-  function paint(r){const c=hexOf(spineBg(r));$('#opC').value=c;$('#opSw').style.background=c;$('#opHx').textContent=c;
+  const colorHTML=r=>`<div class="op-col"><span class="op-sw" id="opSw"></span><span class="hx" id="opHx"></span>${EDITS.patch[r.slug]?.bg?'<button type="button" class="op-q" data-up="reset-bg">Back to the original</button>':''}</div><div class="op-pk" id="opP"></div>`;
+  // Crate Dig's own picker (public/vinyl/picker.js): the record takes the color as you pick it, and it's saved when you let go
+  const ebC=$('#ebC');
+  const opShow=v=>{$('#opSw').style.background=v;$('#opHx').textContent=v};
+  function paint(r){const c=hexOf(spineBg(r));opShow(c);
+    if(window.CDPicker){const p=CDPicker({value:c,label:'Jacket color',onInput:v=>{opShow(v);ebC.value=v;ebC.dispatchEvent(new Event('input'))},onChange:v=>{ebC.value=v;ebC.dispatchEvent(new Event('change'))}});$('#opP').replaceChildren(p.el)}
     $('#rsF [data-s=color] .op-v').innerHTML=`<i class="op-dot" style="background:${c}"></i>`}
   function recPanel(r){
     const f=$('#rsF');if(!f)return;const parts=[];let at=null;
@@ -5081,11 +5086,6 @@ html.phone .ab-sh{margin-top:20px}
   // a new cover shows in its part once it's saved
   upF.addEventListener('change',()=>{const r=order[cur],was=r&&[r.front,r.back].join();
     const t=setInterval(()=>{const n=order[cur];if(n&&[n.front,n.back].join()!==was){clearInterval(t);redo('covers')}},300);setTimeout(()=>clearInterval(t),20000)},true);
-  // the color goes through the bar's own picker, which shows it on the record as you pick and saves it when you're done
-  const ebC=$('#ebC');
-  rs.addEventListener('input',e=>{if(e.target.id!=='opC')return;e.stopPropagation();const v=e.target.value;$('#opSw').style.background=v;$('#opHx').textContent=v;
-    ebC.value=v;ebC.dispatchEvent(new Event('input'))},true);
-  rs.addEventListener('change',e=>{if(e.target.id!=='opC')return;e.stopPropagation();ebC.value=e.target.value;ebC.dispatchEvent(new Event('change'))},true);
 })();
 </script>
 <style>

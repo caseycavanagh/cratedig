@@ -320,11 +320,18 @@ body.sharing .dock::before{opacity:0}
   .note button:hover{background:var(--hov)}
   .pl:hover{border-color:var(--line2)}
 }
-.pc{display:flex;align-items:center;gap:8px;height:36px;padding:0 4px 0 14px;border-radius:var(--r-pill);background:var(--soft);font-size:var(--fs-2);cursor:pointer;white-space:nowrap}
-.pc input{flex:none;width:28px;height:28px;border:0;padding:0;background:none;cursor:pointer;-webkit-appearance:none;appearance:none}
-.pc input::-webkit-color-swatch-wrapper{padding:0}
-.pc input::-webkit-color-swatch{border:1px solid var(--t3);border-radius:50%}
-.pc input::-moz-color-swatch{border:1px solid var(--t3);border-radius:50%}
+.pc{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;height:36px;padding:0 4px 0 14px;border-radius:var(--r-pill);background:var(--soft);color:var(--fg);font-size:var(--fs-2);cursor:pointer;white-space:nowrap}
+.pc i{flex:none;width:28px;height:28px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--t3)}
+.pc[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--fg)}
+.pc:focus-visible{outline:1px solid var(--ring);outline-offset:2px}
+/* your own colors: the bar grows from a pill into a panel, Crate Dig's picker (public/vinyl/picker.js) above the Text and Page pills and ✓ */
+.one{transition:width .5s var(--ease),height .5s var(--ease),border-radius .5s var(--ease)}
+.one.big{height:var(--PH);border-radius:var(--r-panel)}
+.one.big .cust{top:auto;right:0;height:calc(var(--H) - 2px)}
+.one.big .cust .ok{margin-left:auto}
+.pkb{position:absolute;top:12px;left:12px;right:12px;opacity:0;visibility:hidden;transition:opacity .12s,visibility 0s .12s}
+.one.big .pkb{opacity:1;visibility:visible;transition:opacity .25s .12s,visibility 0s}
+@media(prefers-reduced-motion:reduce){.one,.one.big{transition:none}}
 
 
 
@@ -447,12 +454,14 @@ try{const q=new URLSearchParams(location.search),v=JSON.parse(localStorage.getIt
   <div class="lay icons on"><button class="fb" type="button" data-k="col" aria-label="Colors" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 0 0 0 17c1 0 1.5-.7 1.5-1.5 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.8.7-1.5 1.5-1.5h1.6a4.7 4.7 0 0 0 4.7-4.7c0-3.9-3.8-7.1-8.5-7.1z"/><circle cx="7.6" cy="11.6" r="1.1" fill="currentColor" stroke="none"/><circle cx="10" cy="7.7" r="1.1" fill="currentColor" stroke="none"/><circle cx="14.6" cy="7.7" r="1.1" fill="currentColor" stroke="none"/><circle cx="17" cy="11.4" r="1.1" fill="currentColor" stroke="none"/></svg></button><button class="fb" type="button" data-k="copy" aria-label="Copy link"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></button><button class="fb" type="button" data-k="share" aria-label="Share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v11M8 7.5l4-4 4 4M7 11H6.5A1.5 1.5 0 0 0 5 12.5v6A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-6a1.5 1.5 0 0 0-1.5-1.5H17"/></svg></button></div>
   <div class="lay nxt"><button class="fb" type="button" data-k="col" aria-label="Colors" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 0 0 0 17c1 0 1.5-.7 1.5-1.5 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.8.7-1.5 1.5-1.5h1.6a4.7 4.7 0 0 0 4.7-4.7c0-3.9-3.8-7.1-8.5-7.1z"/><circle cx="7.6" cy="11.6" r="1.1" fill="currentColor" stroke="none"/><circle cx="10" cy="7.7" r="1.1" fill="currentColor" stroke="none"/><circle cx="14.6" cy="7.7" r="1.1" fill="currentColor" stroke="none"/><circle cx="17" cy="11.4" r="1.1" fill="currentColor" stroke="none"/></svg></button><button class="fb" type="button" data-k="copy" aria-label="Copy link"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></button><button class="sp" type="button" data-k="share" aria-label="Share your list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v11M8 7.5l4-4 4 4M7 11H6.5A1.5 1.5 0 0 0 5 12.5v6A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-6a1.5 1.5 0 0 0-1.5-1.5H17"/></svg><span class="s1">Share your list</span><span class="s2" aria-hidden="true">Share</span></button></div>
   <div class="lay cols" id="cols" role="group"></div>
+  <div class="pkb" id="pkb"></div>
   <div class="lay cust" id="cust" role="group" aria-label="Your own colors"></div>
   <div class="lay shr" id="shr" role="group" aria-label="Share"><button class="fb" type="button" data-k="sx" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button></div>
   <div class="lay done" role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Link copied</span></div>
 </div></div>
 <div class="note" id="note" role="status" aria-live="polite"><span></span><button type="button" class="nu lk">Undo</button><button type="button" class="nx" aria-label="Dismiss"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button></div>
 <script src="/vinyl/visitor-crate.js"></script>
+<script src="/vinyl/picker.js"></script>
 <script src="/vinyl/story.js"></script>
 <script>
 const $=(s,r=document)=>r.querySelector(s);
@@ -814,7 +823,8 @@ const home=()=>full()&&!cheering?'nxt':'icons';
 // the bar takes the width of what it shows, so it grows and shrinks between them
 const fit=()=>{const l=one.querySelector('.lay.on');if(!l)return;
   // the colors scroll inside the bar when there are more than fit, so their full width is the row of dots, the × and the padding around them
-  const w=l===cols?cols.querySelector('.sc').scrollWidth-8+13+8+40+6:l.scrollWidth;one.style.width=Math.min(w+2,innerWidth-24)+'px'};
+  const w=l===cols?cols.querySelector('.sc').scrollWidth-8+13+8+40+6:l===cust?348:l.scrollWidth;one.style.width=Math.min(w+2,innerWidth-24)+'px';
+  one.classList.toggle('big',l===cust);if(l===cust)one.style.setProperty('--PH',pkb.offsetHeight+12+one.offsetHeight-one.clientHeight+parseFloat(getComputedStyle(one).getPropertyValue('--H'))+'px')};
 function morph(k){shape=k;window.hideTip?.();clearTimeout(doneT);lays.forEach(l=>l.classList.toggle('on',l.classList.contains(k)));
   document.body.classList.toggle('colors',k==='cols'||k==='cust');one.querySelectorAll('[data-k=col]').forEach(b=>b.setAttribute('aria-expanded',k==='cols'||k==='cust'));fit()}
 function drawBar(){
@@ -899,11 +909,16 @@ one.addEventListener('click',async e=>{
 });
 // your own colors: just text and page, starting from what's on screen, shown as you pick; ✓ keeps them, a tap outside or Esc puts back what was there
 const cust=$('#cust');let custWas=null;
-function openCust(){const c=colors();custWas=JSON.parse(JSON.stringify(look));look={t:'x',bg:c.bg,fg:c.fg};paint();
-  cust.innerHTML=`<label class="pc">Text<input type="color" data-c="fg" value="${c.fg}"></label><label class="pc">Page<input type="color" data-c="bg" value="${c.bg}"></label><button class="ok" type="button" data-k="apply" aria-label="Use these colors">${IC.check}</button>`;
-  morph('cust');cust.querySelector('input').focus({preventScroll:true})}
+// the picker edits one of the two at a time, Page first; a pill picks which, and its dot shows the color as you go
+const pkb=$('#pkb');let slot='bg',pk=null;
+const pills=()=>cust.querySelectorAll('.pc').forEach(p=>{p.setAttribute('aria-pressed',p.dataset.c===slot);p.querySelector('i').style.background=look[p.dataset.c]});
+function openCust(){const c=colors();custWas=JSON.parse(JSON.stringify(look));look={t:'x',bg:c.bg,fg:c.fg};paint();slot='bg';
+  cust.innerHTML=`<button class="pc" type="button" data-c="fg">Text<i></i></button><button class="pc" type="button" data-c="bg">Page<i></i></button><button class="ok" type="button" data-k="apply" aria-label="Use these colors">${IC.check}</button>`;
+  pk=CDPicker({value:look.bg,label:'Page color',onInput:x=>{look[slot]=x;delete look.n;paint();pills()}});pkb.replaceChildren(pk.el);pills();
+  morph('cust');pk.el.querySelector('.cdp-sv').focus({preventScroll:true})}
 function cancelCust(){if(custWas){look=custWas;custWas=null;paint();drawBar()}}
-cust.addEventListener('input',e=>{const k=e.target.dataset?.c;if(!k)return;look[k]=e.target.value;delete look.n;paint()});
+cust.addEventListener('click',e=>{const p=e.target.closest('.pc');if(!p)return;slot=p.dataset.c;pk.set(look[slot]);
+  pk.el.querySelectorAll('[aria-label]').forEach(n=>n.setAttribute('aria-label',n.getAttribute('aria-label').replace(/^\w+ color/,(slot==='bg'?'Page':'Text')+' color')));pills()});
 document.addEventListener('pointerdown',e=>{if((shape==='cols'||shape==='cust')&&!one.contains(e.target)){cancelCust();morph(home())}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(shape==='cols'||shape==='cust')){cancelCust();morph(home());one.querySelector('.lay.on [data-k=col]')?.focus({preventScroll:true})}});
 addEventListener('resize',fit);
