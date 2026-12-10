@@ -60,7 +60,9 @@ const CSS=`
 .sv-x:focus-visible,.sv button:focus-visible{outline:1px solid var(--ring);outline-offset:2px}
 .sv-pg{min-height:100%;display:grid;place-items:center;padding:calc(env(safe-area-inset-top) + 80px) 24px 80px;box-sizing:border-box}
 .sv-g{display:flex;align-items:center;justify-content:center;gap:48px}
-.sv-st{position:relative;width:var(--cw);height:var(--ch);flex:none;border-radius:var(--r-cover);overflow:hidden;box-shadow:var(--rest);background:var(--soft);opacity:0;transform:translateY(28px) scale(.96);transition:transform .2s,opacity .2s}
+/* the tilt: on a laptop the card leans a few degrees toward the pointer while it's over it, on the same soft spring as the lamp, and settles flat when it leaves */
+.sv-tl{flex:none;transform:perspective(1200px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transform-style:preserve-3d}
+.sv-st{position:relative;width:var(--cw);height:var(--ch);flex:none;border-radius:var(--r-panel);overflow:hidden;box-shadow:var(--held);background:var(--soft);opacity:0;transform:translateY(28px) scale(.96);transition:transform .2s,opacity .2s}
 .sv.in .sv-st{opacity:1;transform:none;transition:transform .85s var(--ease),opacity .4s}
 .sv-st canvas{display:block;width:100%;height:100%}
 .sv-lt{position:absolute;inset:0;pointer-events:none;opacity:var(--light);background:radial-gradient(60% 40% at var(--lx,22%) var(--ly,14%),rgba(255,255,255,.2),rgba(255,255,255,0) 70%)}
@@ -83,10 +85,11 @@ const CSS=`
   .sv-g{gap:24px}
   .sv-x{display:none}
   .sv-i{width:auto;padding:0 24px}
+  .sv-st{border-radius:var(--r-in)}
   .sv-i h2{font-size:var(--fs-5)}
   .sv-row{margin-top:20px}
 }
-@media(prefers-reduced-motion:reduce){.sv,.sv-st,.sv-i,.sv.in .sv-st,.sv.in .sv-i{transition:opacity .2s;transform:none}}
+@media(prefers-reduced-motion:reduce){.sv,.sv-st,.sv-i,.sv.in .sv-st,.sv.in .sv-i{transition:opacity .2s;transform:none}.sv-tl{transform:none}}
 `;
 let st=null;
 const reduce=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -105,23 +108,32 @@ function open(o){
   const c=pal(o.colors),v=document.createElement('div');v.className='sv';v.setAttribute('role','dialog');v.setAttribute('aria-modal','true');v.setAttribute('aria-labelledby','svT');v.tabIndex=-1;
   v.innerHTML=`<a class="sv-mk" href="/" aria-label="Crate Dig">${MARKSVG}</a><button class="sv-x" type="button" aria-label="Close">${svg('x')}</button>
   <div class="sv-pg"><div class="sv-g">
-    <div class="sv-st"><canvas width="${W}" height="${H}" role="img" aria-label="Your top 10 as a picture"></canvas><div class="sv-lt"></div></div>
+    <div class="sv-tl"><div class="sv-st"><canvas width="${W}" height="${H}" role="img" aria-label="Your top 10 as a picture"></canvas><div class="sv-lt"></div></div></div>
     <div class="sv-i"><h2 id="svT">My 2026 top 10</h2>${o.name?`<p class="sv-by">by ${escH(o.name)}</p>`:''}
       <div class="sv-row"><button type="button" class="sv-go" aria-disabled="true"></button><button type="button" class="sv-dl" aria-label="Download image" hidden>${svg('dl')}</button><button type="button" class="sv-cp" aria-label="Copy link">${svg('link')}</button></div></div>
   </div></div>`;
   document.body.appendChild(v);
-  const stage=v.querySelector('.sv-st'),cv=v.querySelector('canvas'),go=v.querySelector('.sv-go'),cp=v.querySelector('.sv-cp'),dl=v.querySelector('.sv-dl');
-  st={v,o,files:canFiles(),blob:null,lx:22,ly:14,tx:22,ty:14,vx:0,vy:0,raf:0};
+  const stage=v.querySelector('.sv-st'),tl=v.querySelector('.sv-tl'),cv=v.querySelector('canvas'),go=v.querySelector('.sv-go'),cp=v.querySelector('.sv-cp'),dl=v.querySelector('.sv-dl');
+  st={v,o,files:canFiles(),blob:null,lx:22,ly:14,tx:22,ty:14,vx:0,vy:0,raf:0,rx:0,ry:0,trx:0,try_:0,vrx:0,vry:0};
   // the card's size: on a phone as tall as leaves the name and Share above the bar; on a laptop as tall as the screen allows beside them
   const env=k=>{const t=document.createElement('div');t.style.cssText=`position:fixed;top:env(safe-area-inset-${k})`;document.body.appendChild(t);const y=parseFloat(getComputedStyle(t).top)||0;t.remove();return y};
   const size=()=>{let ch;if(phone()){const info=v.querySelector('.sv-i').offsetHeight;ch=Math.max(220,Math.min((innerWidth-48)*16/9,innerHeight-env('top')-env('bottom')-64-24-info-100))}else ch=Math.max(300,Math.min(innerHeight-200,780));
     const cw=Math.round(ch*9/16);ch=Math.round(cw*16/9);v.style.setProperty('--cw',cw+'px');v.style.setProperty('--ch',ch+'px')};
   // the lamp: on a laptop the light on the card follows the mouse on a soft spring, as it does on a record
-  const tick=t=>{st.raf=0;const dt=1/60;st.vx+=(-160*(st.lx-st.tx)-24*st.vx)*dt;st.lx+=st.vx*dt;st.vy+=(-160*(st.ly-st.ty)-24*st.vy)*dt;st.ly+=st.vy*dt;
+  // and the tilt rides the same spring: up to 6° toward the pointer while it's over the card, back to flat when it leaves
+  const MAXT=6,spring=(p,v,t,dt)=>{v+=(-160*(p-t)-24*v)*dt;return[p+v*dt,v]};
+  const tick=t=>{st.raf=0;const dt=1/60;[st.lx,st.vx]=spring(st.lx,st.vx,st.tx,dt);[st.ly,st.vy]=spring(st.ly,st.vy,st.ty,dt);
+    [st.rx,st.vrx]=spring(st.rx,st.vrx,st.trx,dt);[st.ry,st.vry]=spring(st.ry,st.vry,st.try_,dt);
     stage.style.setProperty('--lx',st.lx.toFixed(1)+'%');stage.style.setProperty('--ly',st.ly.toFixed(1)+'%');
-    if(Math.abs(st.lx-st.tx)+Math.abs(st.ly-st.ty)>.1||Math.abs(st.vx)+Math.abs(st.vy)>.1)st.raf=requestAnimationFrame(tick)};
-  if(matchMedia('(hover:hover) and (pointer:fine)').matches&&!reduce())v.addEventListener('pointermove',e=>{const r=stage.getBoundingClientRect();if(!r.width)return;
-    st.tx=Math.max(-20,Math.min(120,(e.clientX-r.left)/r.width*100));st.ty=Math.max(-20,Math.min(120,(e.clientY-r.top)/r.height*100));if(!st.raf)st.raf=requestAnimationFrame(tick)});
+    tl.style.setProperty('--rx',st.rx.toFixed(2)+'deg');tl.style.setProperty('--ry',st.ry.toFixed(2)+'deg');
+    const d=Math.abs(st.lx-st.tx)+Math.abs(st.ly-st.ty)+Math.abs(st.rx-st.trx)+Math.abs(st.ry-st.try_),s=Math.abs(st.vx)+Math.abs(st.vy)+Math.abs(st.vrx)+Math.abs(st.vry);
+    if(d>.02||s>.02)st.raf=requestAnimationFrame(tick)};
+  const flat=()=>{st.trx=st.try_=0;if(!st.raf)st.raf=requestAnimationFrame(tick)};
+  if(matchMedia('(hover:hover) and (pointer:fine)').matches&&!reduce()){v.addEventListener('pointermove',e=>{const r=stage.getBoundingClientRect();if(!r.width)return;
+    const px=(e.clientX-r.left)/r.width,py=(e.clientY-r.top)/r.height,on=px>=0&&px<=1&&py>=0&&py<=1;
+    st.tx=Math.max(-20,Math.min(120,px*100));st.ty=Math.max(-20,Math.min(120,py*100));
+    st.trx=on?(.5-py)*2*MAXT:0;st.try_=on?(px-.5)*2*MAXT:0;if(!st.raf)st.raf=requestAnimationFrame(tick)});
+    v.addEventListener('pointerleave',flat)}
   v.querySelector('.sv-x').addEventListener('click',close);
   st.key=e=>{if(e.key==='Escape'){e.preventDefault();close()}};document.addEventListener('keydown',st.key);
   const label=()=>{go.innerHTML=st.files?`${svg('share')}<span>Share</span>`:`${svg('dl')}<span>Save image</span>`;go.setAttribute('aria-disabled',String(!st.blob));dl.setAttribute('aria-disabled',String(!st.blob))};

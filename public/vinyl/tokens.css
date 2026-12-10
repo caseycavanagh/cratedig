@@ -29,10 +29,14 @@
   /* corners: covers, things inside a panel (the panel's 20 less its 6px padding, so the curves run parallel), panels, pills */
   --r-cover:2px;--r-in:14px;--r-panel:20px;--r-pill:999px;
 
-  /* three shadows: a cover lifting under the pointer, anything floating (menus, trays, search), and the record itself */
+  /* shadows: a cover lifting under the pointer, anything floating (menus, trays, search), and the record itself */
   --lift:0 18px 36px -14px #000e,0 4px 10px -4px #0009;
   --float:0 14px 40px #0008;
   --rest:0 1px 2px #0006,0 24px 40px -14px #000a,0 60px 100px -36px #000d;
+  /* and a picture held up off the page (the 2026 story card): soft and layered, in a deep shade of the page's own color rather than grey,
+     so on a pastel page it reads as shade, not smudge (Casey, 2026-12-10) */
+  --shade:color-mix(in srgb,var(--bg) 28%,#000);
+  --held:0 1px 2px color-mix(in srgb,var(--shade) 16%,transparent),0 3px 6px color-mix(in srgb,var(--shade) 12%,transparent),0 10px 20px -4px color-mix(in srgb,var(--shade) 16%,transparent),0 26px 44px -12px color-mix(in srgb,var(--shade) 24%,transparent),0 56px 96px -28px color-mix(in srgb,var(--shade) 34%,transparent);
 
   /* motion: one spring without overshoot for arriving, and a quick ease for leaving */
   --ease:cubic-bezier(.22,1,.36,1);
