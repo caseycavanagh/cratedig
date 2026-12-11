@@ -2893,7 +2893,8 @@ function pullRandom(){
   // from a few records off it riffles in on a calm spring, so you see it arrive, then lifts out once the crate is still
   if(!reduce){const d=j-spot();pos=Math.max(0,Math.min(order.length-1,j-Math.sign(d||1)*Math.min(Math.max(Math.abs(d),3),7)));vel=0;spr=[150,24]}
   go(j);
-  const t0=performance.now(),wait=()=>{pullF=0;if(!open.hidden||busy)return;if(raf&&performance.now()-t0<1800){pullF=requestAnimationFrame(wait);return}openRecord(false)};
+  const t0=performance.now(),wait=()=>{pullF=0;if(!open.hidden||busy||drag||dd)return; // a hand on the crate takes over
+    if(raf&&performance.now()-t0<1800){pullF=requestAnimationFrame(wait);return}openRecord(false)};
   pullF=requestAnimationFrame(wait);
 }
 let quick=false; // set by a pull down: the details are already gone, so the record drops at once
