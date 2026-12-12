@@ -4851,7 +4851,7 @@ html.phone .ab-sh{margin-top:20px}
   const cq=cell('q',qf),cs=cell('sort',sb),cd=cell('dir',dr),cv=cell('view',lb);
   // pull one at random: a die. Over the crate it riffles to a record and lifts it out; over an open record it pulls another
   const rn=document.createElement('button');rn.type='button';rn.className='fb lb rn';rn.setAttribute('aria-label','Pull one at random');rn.setAttribute('aria-keyshortcuts','R');
-  rn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="4.5" width="15" height="15" rx="3.5"/><circle cx="9" cy="9" r="1.25" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.25" fill="currentColor" stroke="none"/><circle cx="15" cy="15" r="1.25" fill="currentColor" stroke="none"/></svg>';
+  rn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="3"/><circle cx="9.25" cy="9.25" r="1.05" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.05" fill="currentColor" stroke="none"/><circle cx="14.75" cy="14.75" r="1.05" fill="currentColor" stroke="none"/></svg>';
   const cr=cell('rnd',rn);
   rn.onclick=()=>{if(!RM.matches)rn.firstChild.animate([{rotate:'0deg'},{rotate:'180deg'}],{duration:520,easing:EASE});pullRandom()};
   const dx=document.createElement('button');dx.type='button';dx.className='xb dx gone';dx.setAttribute('aria-label','Close');
