@@ -1705,6 +1705,11 @@ html .dock .xb>.fb.dr{color:var(--t2)}
 .dock .xb:not(.o)>.q input{color:transparent;cursor:pointer;padding:0}
 .dock .xb:not(.o)>.q input::placeholder{color:transparent}
 .dock .xb>.q input::placeholder{color:var(--m)}
+/* shuffle makes five circles on a phone, six with Casey's button; they draw closer, and a little smaller on a narrow phone, so the bar still fits */
+html.phone .dock{gap:10px}
+@media(max-width:389px){html.phone .dock{gap:8px;--H:54px}}
+html.phone body.op-own .dock{gap:8px;--H:52px}
+@media(max-width:389px){html.phone body.op-own .dock{gap:6px;--H:48px}}
 .dock .xb>.q .qn{display:none}
 .dock .xb>.q .qx{right:12px;width:28px;height:28px;background:none;color:var(--m)}
 .dock .xb>.q .qx svg{width:12px;height:12px}
@@ -2871,6 +2876,23 @@ function hop(j,from){
   later(()=>{ghost.remove();[prevP,nextP].forEach(b=>b.style.transition='none');open.classList.remove('swapping');void open.offsetWidth;[prevP,nextP].forEach(b=>b.style.transition='')},T);
   later(()=>{lift.style.transition='';busy=false},T+60);
 }
+// Shuffle: the crate riffles to a record at random and rests there, the way you'd reach into a crate without looking.
+// It doesn't pull the record out; a tap does that, as always. It shuffles through what's showing (a search narrows it),
+// from a bag: no record comes up twice until every one has.
+const shuffled=new Set();
+function pickRandom(){
+  if(order.length<2)return -1;
+  const now=order[cur];let pool=order.filter(r=>r!==now&&!shuffled.has(r.slug));
+  if(!pool.length){shuffled.clear();pool=order.filter(r=>r!==now)}
+  const r=pool[Math.floor(Math.random()*pool.length)];shuffled.add(r.slug);return order.indexOf(r);
+}
+function shuffle(){
+  if(busy||closing||!open.hidden)return;
+  const j=pickRandom();if(j<0)return;
+  // from a few records off it riffles in on a calm spring, so you see it arrive
+  if(!reduce){const d=j-spot();pos=Math.max(0,Math.min(order.length-1,j-Math.sign(d||1)*Math.min(Math.max(Math.abs(d),3),7)));vel=0;spr=[150,24]}
+  go(j);
+}
 let quick=false; // set by a pull down: the details are already gone, so the record drops at once
 function closeRecord(fromPop){
   if(open.hidden)return;
@@ -3399,6 +3421,7 @@ addEventListener('keydown',e=>{
     if(e.key==='Home'||e.key==='End'){e.preventDefault();items.at(e.key==='Home'?0:-1).focus()}
     return;
   }
+  if(e.key==='r'&&open.hidden&&!e.altKey&&!e.shiftKey&&!document.body.classList.contains('walling')){e.preventDefault();shuffle();return} // r: shuffle
   if(!open.hidden){if(e.key==='/'){e.preventDefault();seek();return}if(e.key==='Escape')closeRecord();const f={ArrowDown:1,ArrowRight:1,j:1,ArrowUp:-1,ArrowLeft:-1,k:-1}[e.key];if(f){e.preventDefault();swap(f)}return}
   if((e.key==='Enter'||e.key===' ')&&!e.target.closest('button,a')){e.preventDefault();if(fin)home();else openRecord();return}
   const f={ArrowDown:1,ArrowRight:1,j:1,ArrowUp:-1,ArrowLeft:-1,k:-1}[e.key];
@@ -4822,12 +4845,17 @@ html.phone .ab-sh{margin-top:20px}
   const ARROW='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6.5 10.5 12 5l5.5 5.5"/></svg>';
   const dr=document.createElement('button');dr.type='button';dr.className='fb lb dr';dr.innerHTML=ARROW;
   const cq=cell('q',qf),cs=cell('sort',sb),cd=cell('dir',dr),cv=cell('view',lb);
+  // shuffle: the crate riffles to a record at random and rests there, ready to pull out
+  const rn=document.createElement('button');rn.type='button';rn.className='fb lb rn';rn.setAttribute('aria-label','Shuffle');rn.setAttribute('aria-keyshortcuts','R');
+  rn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17h2.4c1.3 0 2.5-.6 3.3-1.7l4.6-6.6c.8-1.1 2-1.7 3.3-1.7H20"/><path d="M4 7h2.4c1.3 0 2.5.6 3.3 1.7l.7 1"/><path d="M13.6 14l.7 1c.8 1.1 2 1.7 3.3 1.7H20"/><path d="M17.5 4.5L20 7l-2.5 2.5M17.5 14.5L20 17l-2.5 2.5"/></svg>';
+  const cr=cell('rnd',rn);
+  rn.onclick=shuffle;
   const dx=document.createElement('button');dx.type='button';dx.className='xb dx gone';dx.setAttribute('aria-label','Close');
   dx.innerHTML='<svg viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></svg>';
   // over an open record, × puts it back, where sort, order and layout sit in the crate
   const px=document.createElement('button');px.type='button';px.className='xb dx px gone';px.setAttribute('aria-label','Put it back');px.innerHTML=dx.innerHTML;
   px.onclick=()=>$('#close').click();
-  dock.append(cq,cs,cd,cv,px,dx);
+  dock.append(cq,cs,cd,cv,cr,px,dx);
   const say=document.createElement('p');say.className='dsay';say.setAttribute('aria-hidden','true');
   const veil=document.createElement('div');veil.className='dsv';
   const st=document.createElement('div');st.className='dst';st.hidden=true;st.setAttribute('role','menu');
@@ -4840,7 +4868,7 @@ html.phone .ab-sh{margin-top:20px}
     so.style.right='';
     const k=open(),gap=12,H=cq.offsetHeight||54,avail=dock.clientWidth-parseFloat(getComputedStyle(dock).paddingLeft)*2;
     cq.classList.toggle('o',k==='q');cq.style.width=k?Math.min(avail-H-gap,document.documentElement.classList.contains('phone')?avail:440)+'px':'';
-    const r=lifted();for(const c of [cs,cd,cv])c.classList.toggle('gone',!!k||r);px.classList.toggle('gone',!r||!!k);
+    const r=lifted();for(const c of [cs,cd,cv])c.classList.toggle('gone',!!k||r);px.classList.toggle('gone',!r||!!k);cr.classList.toggle('gone',!!k||r||body.classList.contains('walling')||order.length<2);
     dr.dataset.d=SORT.d;dr.setAttribute('aria-label',`${word()}, tap to flip`);
     dx.classList.toggle('gone',!k);
     if(k&&sk)shutStack();
