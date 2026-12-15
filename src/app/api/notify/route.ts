@@ -2,7 +2,7 @@ import { kv } from "@/lib/kv";
 import { ipKey } from "@/lib/lock";
 
 // POST /api/notify { email } → 204: the coming soon page's signup (public/soon.html). Each address is kept once, in the sorted set
-// "notify:emails" scored by when it first came in (ZADD NX). Read them with ZRANGE notify:emails 0 -1 WITHSCORES in Upstash.
+// "notify:emails" scored by when it first came in (ZADD NX). They show on /stats (signed in only), newest first.
 // One address from the same network more than 20 times an hour is turned away, so the list can't be flooded from one place.
 const LOOKS = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 

@@ -3,13 +3,14 @@ import { locked, seal } from "@/lib/lock";
 import { countKey, listKey, readMine, sealMine } from "@/lib/short";
 
 // Casey's private numbers (/stats, Casey 2026-11-30): how many 2026 lists have been made, and nothing about who made them or what's on them.
-// Every number is a count; no name, link or album leaves Upstash. Read from what's already kept:
+// Every list number is a count; no name, link or album leaves Upstash. The one list of people is the coming soon signups (signups() below,
+// Casey 2026-12-15), shown only on /stats. Read from what's already kept:
 //   list26:b:<by>     one per browser that started a list (src/app/api/share); "shared" once it was copied or shared, "base" empty when it has no name.
 //                     Encrypted when LIST_SECRET is set: read here on the server and only counted
 //   list26:days       hash, day (New York time) → lists shared for the first time that day. Counted since 2026-11-30, so earlier ones show as "Earlier"
 //   chart:2026:by     one per browser counted toward the chart (src/app/api/picks)
 //   chart:2026:lists  albums on at least one list
-//   notify:emails     coming soon signups
+//   notify:emails     coming soon signups, sorted set scored by first signup time in ms (src/app/api/notify)
 export const DAYS = "list26:days";
 export const today = () => new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" }); // YYYY-MM-DD
 
@@ -55,4 +56,12 @@ export async function numbers(run: Run) {
   for (let i = 0; i < (days?.length ?? 0); i += 2) byDay.push([days[i], Number(days[i + 1]) || 0]); // Upstash sends a hash as [field, value, …]
   byDay.sort((a, b) => (a[0] < b[0] ? 1 : -1));
   return { started, shared, named, unnamed: shared - named, byDay, counted: Number(counted) || 0, albums: Number(albums) || 0, emails: Number(emails) || 0 };
+}
+
+// Coming soon signups, newest first: each address with when it first signed up (ms). Only /stats shows them.
+export async function signups(run: Run) {
+  const [flat] = (await run([["ZRANGE", "notify:emails", 0, -1, "WITHSCORES"]])) as [string[]];
+  const out: { email: string; at: number }[] = [];
+  for (let i = 0; i < (flat?.length ?? 0); i += 2) out.push({ email: flat[i], at: Number(flat[i + 1]) || 0 }); // [member, score, …]
+  return out.sort((a, b) => b.at - a.at);
 }
