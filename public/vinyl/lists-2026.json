@@ -1568,6 +1568,139 @@
           "title": "Cry Baby"
         }
       ]
+    },
+    {
+      "id": "nyt-caramanica",
+      "name": "NYT: Caramanica",
+      "title": "Jon Caramanica’s best albums of 2026, in The New York Times",
+      "url": "https://www.nytimes.com/2026/12/10/arts/music/best-albums-of-2026.html",
+      "asOf": "2026-12-15",
+      "records": [
+        {
+          "rank": 1,
+          "artist": "Tiffany Day",
+          "title": "HALO"
+        },
+        {
+          "rank": 2,
+          "artist": "Zach Bryan",
+          "title": "With Heaven on Top"
+        },
+        {
+          "rank": 3,
+          "artist": "Drake",
+          "title": "Iceman"
+        },
+        {
+          "rank": 3,
+          "artist": "Drake",
+          "title": "Habibti"
+        },
+        {
+          "rank": 3,
+          "artist": "Drake",
+          "title": "Maid of Honour"
+        },
+        {
+          "rank": 4,
+          "artist": "Abraham Vazquez",
+          "title": "No Me Despedí"
+        },
+        {
+          "rank": 5,
+          "artist": "Emma Ogier",
+          "title": "Fly 1111"
+        },
+        {
+          "rank": 6,
+          "artist": "PISS",
+          "title": "you made me / skin on linen"
+        },
+        {
+          "rank": 7,
+          "artist": "Pz’",
+          "title": "No Turning Back"
+        },
+        {
+          "rank": 8,
+          "artist": "Ella Langley",
+          "title": "Dandelion"
+        },
+        {
+          "rank": 9,
+          "artist": "Olivia Rodrigo",
+          "title": "you seem pretty sad for a girl so in love"
+        },
+        {
+          "rank": 10,
+          "artist": "underscores",
+          "title": "U"
+        }
+      ]
+    },
+    {
+      "id": "nyt-zoladz",
+      "name": "NYT: Zoladz",
+      "title": "Lindsay Zoladz’s best albums of 2026, in The New York Times",
+      "url": "https://www.nytimes.com/2026/12/10/arts/music/best-albums-of-2026.html",
+      "asOf": "2026-12-15",
+      "records": [
+        {
+          "rank": 1,
+          "artist": "Phoebe Bridgers",
+          "title": "Lost Weekend"
+        },
+        {
+          "rank": 2,
+          "artist": "Nirosta Steel",
+          "title": "MY SKYSCRAPER"
+        },
+        {
+          "rank": 3,
+          "artist": "Madonna",
+          "title": "Confessions II"
+        },
+        {
+          "rank": 4,
+          "artist": "Tinashe",
+          "title": "Popstar"
+        },
+        {
+          "rank": 5,
+          "artist": "Greg Freeman",
+          "title": "All Set The Bone"
+        },
+        {
+          "rank": 6,
+          "artist": "Cameron Winter",
+          "title": "Live at Carnegie Hall"
+        },
+        {
+          "rank": 7,
+          "artist": "The Womack Sisters",
+          "title": "The Womack Sisters"
+        },
+        {
+          "rank": 8,
+          "artist": "Grace Ives",
+          "title": "Girlfriend"
+        },
+        {
+          "rank": 9,
+          "artist": "Charli xcx",
+          "title": "Wuthering Heights"
+        },
+        {
+          "rank": 9,
+          "artist": "Charli xcx",
+          "title": "Music, Fashion, Film"
+        },
+        {
+          "rank": 10,
+          "artist": "Star Moles",
+          "title": "Highway to Hell"
+        }
+      ]
     }
   ]
 }
