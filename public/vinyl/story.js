@@ -17,6 +17,10 @@ const mix=(a,b,p)=>{const A=hex(a),B=hex(b);return `rgb(${A.map((x,i)=>Math.roun
 function load(r){return new Promise(res=>{if(!r||!r.thumb)return res(null);const tryU=(u,next)=>{const im=new Image();im.crossOrigin='anonymous';im.decoding='async';
   im.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=1;c.getContext('2d').drawImage(im,0,0,1,1);c.getContext('2d').getImageData(0,0,1,1);res(im)}catch{next?tryU(next):res(null)}};
   im.onerror=()=>next?tryU(next):res(null);im.src=u};tryU(r.thumb,r.fallback)})}
+// a title too long for its line first lets go of a trailing edition note, "Mutiny After Midnight (Extended Edition)" reads as the album
+// (Casey's top 10, 2026-12-15); only then is it cut with an ellipsis
+const EDN=/\s*[([][^)\]]*\b(edition|deluxe|expanded|remaster(ed)?|anniversary|bonus|version)\b[^)\]]*[)\]]\s*$/i;
+function fitT(x,t,w){t=String(t||'');return fit(x,x.measureText(t).width>w?t.replace(EDN,'')||t:t,w)}
 function fit(x,t,w){t=String(t||'');if(x.measureText(t).width<=w)return t;while(t.length>1&&x.measureText(t+'…').width>w)t=t.slice(0,-1);return t.trimEnd()+'…'}
 function rr(x,X,Y,w,h,r){x.beginPath();if(x.roundRect)x.roundRect(X,Y,w,h,r);else x.rect(X,Y,w,h)}
 function cover(x,im,X,Y,s,soft,r=3){x.save();rr(x,X,Y,s,s,r);x.clip();if(im){const k=Math.min(im.naturalWidth,im.naturalHeight)||1;x.drawImage(im,(im.naturalWidth-k)/2,(im.naturalHeight-k)/2,k,k,X,Y,s,s)}else{x.fillStyle=soft;x.fillRect(X,Y,s,s)}x.restore()}
@@ -33,7 +37,7 @@ const CARDS={
   list(x,c,o){head(x,c,o,230);const y0=486,step=116,s=100;o.recs.forEach((r,i)=>{const y=y0+i*step;
     x.fillStyle=c.n;x.font=`600 48px ${FONT}`;x.textAlign='right';x.fillText(String(i+1),P+66,y+s/2+17);x.textAlign='left';
     cover(x,o.ims[i],P+92,y,s,c.soft);const tx=P+92+s+30,tw=W-P-tx;
-    x.fillStyle=c.fg;x.font=`600 40px ${FONT}`;x.fillText(fit(x,r.title,tw),tx,y+44);x.fillStyle=c.mu;x.font=`500 32px ${FONT}`;x.fillText(fit(x,r.artist,tw),tx,y+88)});
+    x.fillStyle=c.fg;x.font=`600 40px ${FONT}`;x.fillText(fitT(x,r.title,tw),tx,y+44);x.fillStyle=c.mu;x.font=`500 32px ${FONT}`;x.fillText(fit(x,r.artist,tw),tx,y+88)});
     foot(x,c,o,1716)}
 };
 const ORDER=['list'];
