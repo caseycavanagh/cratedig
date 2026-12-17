@@ -1796,6 +1796,31 @@ html.phone .sx,html.phone body.searching .sx{display:none}
 .find>.sp{display:none!important}
 .find>.ed{margin-left:auto}
 @media(prefers-reduced-motion:reduce){.dock,.dock .xb,.dock .xb.gone,body.ready .dock{transition:opacity .15s;animation:none}.dock .xb>.vw{animation:none}}
+/* short screens held sideways: iPhone Duo's outer screen turned (about 594 by 368), any iPhone turned. The bar and dial sit lower and closer, and the record takes the height they leave, so it isn't a thumbnail */
+@media(max-height:500px){
+  html.phone .dock,html.phone .dsay{--H:48px;--db:calc(env(safe-area-inset-bottom) + 8px)}
+  html.phone .kd,html.phone body.filtering .kd,html.phone body.quiet .kd{bottom:calc(env(safe-area-inset-bottom) + 8px + 48px + 4px)}
+  html.phone:is(.deck,:not(.deck)) .page{padding:calc(env(safe-area-inset-top) + 40px) 0 calc(env(safe-area-inset-bottom) + 128px)}
+  html.phone{--S:min(calc(100vw - 48px),calc((100svh - 160px)/1.25))}
+}
+/* a short, wide touch screen: iPhone Duo's inner screen sideways (about 951 by 585), where the fold runs down the middle.
+   An open record sits in the left half and its details in the right, as on a laptop, rather than stacked and cut off at the bottom */
+@media(min-width:701px) and (max-width:1040px) and (max-height:700px) and (pointer:coarse){
+  html:not(.phone) .open{--O:min(var(--R),calc(100svh - 150px),calc(50vw - 64px));--IW:calc(50vw - 64px)}
+  html:not(.phone) .o-grid{flex-direction:row;gap:0;translate:-25vw 0}
+  html:not(.phone) .o-info{position:absolute;left:calc(100% + 25vw - var(--O)/2 + 32px);top:50%;translate:0 -50%;width:var(--IW);padding-inline:0;transform:translateX(-60%) scale(.96);max-height:var(--O);overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:none}
+  html:not(.phone) .o-info::-webkit-scrollbar{display:none}
+  html:not(.phone) .o-name{display:block;position:sticky;top:0;z-index:2;background:var(--bg);padding-bottom:12px;margin-bottom:-12px}
+}
+/* the same screen showing a shared top 10: two columns, 1 to 5 on the left of the fold and 6 to 10 on the right */
+@media(min-width:701px) and (max-width:1040px) and (pointer:coarse){
+  .y26 .rk ol,.y26 .rk-h{max-width:none;margin-inline:max(0px,calc(50vw - 480px))}
+  .y26 .rk ol{grid-template-columns:1fr 1fr;grid-template-rows:repeat(5,auto);grid-auto-flow:column;column-gap:64px;row-gap:20px}
+  .y26 .rk li button{grid-template-columns:44px 80px minmax(0,1fr);gap:18px}
+  .y26 .rk .pic{width:80px}
+  .y26 .rk li{display:flex} /* a row fills its share of the line, so 1 and 6 line up across the fold */
+  .y26 .rk-h{padding-left:62px}
+}
 </style>
 </head>
 <body>
