@@ -1846,5 +1846,47 @@
     "front": "cory-wong-on-a-random-tuesday-live-at-the-blue-note-front.webp",
     "frontSource": "caa",
     "spine": "#42547f"
+  },
+  "bob-seger-the-silver-bullet-band-stranger-in-town": {
+    "added": "2026-12-30",
+    "year": 1978,
+    "label": "Capitol Records",
+    "format": "LP",
+    "group": "50b4777c-389d-3ae9-b82a-428b7a333895",
+    "release": "6608165b-5df8-4954-9d9e-505b61103a19",
+    "spotify": "1vhib5WLHRVdOpRjiTHk15",
+    "links": {
+      "appleMusic": "https://music.apple.com/us/album/stranger-in-town/1440888092"
+    },
+    "frontSource": "apple",
+    "front": "bob-seger-the-silver-bullet-band-stranger-in-town-front.webp",
+    "spine": "#191d20",
+    "back": "bob-seger-the-silver-bullet-band-stranger-in-town-back.webp"
+  },
+  "jackson-browne-running-on-empty": {
+    "added": "2026-12-30",
+    "year": 1977,
+    "label": "Asylum Records",
+    "format": "LP",
+    "group": "786211b5-6caa-3c76-903e-9c085bc7e117",
+    "release": "7f597fd6-7570-4c82-a342-6b9ef4d0d24a",
+    "spotify": "24UtAJJRIuHICjdIDqaNhg",
+    "links": {
+      "appleMusic": "https://music.apple.com/us/album/running-on-empty-remastered/1466749581"
+    },
+    "frontSource": "apple",
+    "front": "jackson-browne-running-on-empty-front.webp",
+    "spine": "#645958",
+    "back": "jackson-browne-running-on-empty-back.webp"
+  },
+  "various-artists-echoes-vol-2-goodnight-irene": {
+    "added": "2026-12-30",
+    "year": 2026,
+    "label": "Newport Folk Recordings",
+    "format": "7″",
+    "links": {},
+    "front": "various-artists-echoes-vol-2-goodnight-irene-front.webp",
+    "spine": "#292a2b",
+    "back": "various-artists-echoes-vol-2-goodnight-irene-back.webp"
   }
 }
